@@ -121,6 +121,12 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
       <path d="M6 108 C30 128 150 128 174 108 C174 142 134 156 90 156 C46 156 6 142 6 108Z" fill="#8A5A3B"/>
       <path d="M14 122 C50 144 90 136 130 144 M40 136 C90 150 140 134 166 120" stroke="#B98154" stroke-width="3" fill="none" stroke-linecap="round"/>
     </symbol>
+    <symbol id="lost" viewBox="0 0 180 160">
+      <ellipse cx="92" cy="146" rx="80" ry="12" fill="#8ADCF0"/>
+      <use href="#parrot" x="4" y="2" width="112" height="144"/>
+      <path d="M130 60 C148 60 164 90 164 112 C164 134 148 146 130 146 C112 146 96 134 96 112 C96 90 112 60 130 60Z" fill="#E6C2F7" stroke="#B34FD6" stroke-width="4" stroke-dasharray="9 7"/>
+      <text x="130" y="129" font-family="Sniglet, sans-serif" font-weight="800" font-size="54" text-anchor="middle" fill="#7E2BA0">?</text>
+    </symbol>
   </defs>
 </svg>
 
@@ -142,8 +148,8 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
   const GAMES = [
     {
       folder: 'journey', picture: 'island', viewBox: '0 0 200 160', big: true,
-      en: { name: "Pepa's journey", about: 'An adventure with both games: visit the islands and bring 45 lost parrots home.' },
-      es: { name: 'El viaje de Pepa', about: 'Una aventura con los dos juegos: visita las islas y lleva a casa a 45 loros perdidos.' }
+      en: { name: "Pepa's journey", about: 'An adventure with all the games: visit the islands and bring 45 lost parrots home.' },
+      es: { name: 'El viaje de Pepa', about: 'Una aventura con todos los juegos: visita las islas y lleva a casa a 45 loros perdidos.' }
     },
     {
       folder: 'parrot-times', picture: 'parrot', viewBox: '0 0 140 180',
@@ -154,6 +160,11 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
       folder: 'pepas-nest', picture: 'nest', viewBox: '0 0 180 160',
       en: { name: "Pepa's Nest", about: 'Easier times tables: tap the right egg and hatch a chick.' },
       es: { name: 'El nido de Pepa', about: 'Tablas más fáciles: toca el huevo correcto y nacerá un pollito.' }
+    },
+    {
+      folder: 'lost-numbers', picture: 'lost', viewBox: '0 0 180 160',
+      en: { name: 'Lost numbers', about: 'Find the missing number: 6 × ? = 42. Tap it or, harder, type it.' },
+      es: { name: 'Números perdidos', about: 'Encuentra el número que falta: 6 × ? = 42. Tócalo o, más difícil, escríbelo.' }
     }
   ];
   const TEXT = {

@@ -1,6 +1,6 @@
 /*
  * A times tables game on its own page: start screen, rounds of ten, results and past rounds.
- * Parrot Times and Pepa's Nest differ only in what they pass to QuickGame.start().
+ * The games differ only in what they pass to QuickGame.start().
  */
 window.QuickGame = (() => {
   const { $, T, fmt, icon, label, say, cheer } = UI;
@@ -9,7 +9,7 @@ window.QuickGame = (() => {
 
   UI.addTexts({
     en: {
-      start: 'Play', allGames: 'All the games', seeProgress: 'See my progress', collection: 'My parrots', journey: "Pepa's journey", back: 'Back to start', again: 'Play again',
+      start: 'Play', harder: 'Harder: type the number', nowType: 'Now try typing them', nowTap: 'Play with the eggs', news: { type: 'New parrots flying', tap: 'New chicks' }, allGames: 'All the games', seeProgress: 'See my progress', collection: 'My parrots', journey: "Pepa's journey", back: 'Back to start', again: 'Play again',
       correct: 'correct', pace: 'usual speed', fastest: 'fastest', paceNote: "The warm-up and the odd slow answer don't count.",
       yourAnswers: 'Your answers', roundsSoFar: 'Rounds so far', legendCorrect: 'Correct answers', legendPace: 'Seconds per answer', toPractise: 'Coming back soon',
       reset: 'Clear all progress',
@@ -23,10 +23,10 @@ window.QuickGame = (() => {
       dare: t => `Speed challenge: beat my best, ${t}`, newBest: t => `New personal best: ${t}!`, bestStays: t => `Your best is still ${t}. Try again any time!`,
       itIs: v => `it's ${v}`, nothingDue: 'Nothing to repeat. Well done!',
       chartAlt: 'Correct answers and seconds per answer for recent rounds',
-      confirmReset: 'Clear the rounds of both games, all your parrots and Pepa\'s journey with its decorations?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
+      confirmReset: 'Clear the rounds of every game, all your parrots and Pepa\'s journey with its decorations?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
     },
     es: {
-      start: 'Jugar', allGames: 'Todos los juegos', seeProgress: 'Ver mi progreso', collection: 'Mis loros', journey: 'El viaje de Pepa', back: 'Volver al inicio', again: 'Jugar otra vez',
+      start: 'Jugar', harder: 'Más difícil: escribe el número', nowType: 'Ahora prueba a escribirlos', nowTap: 'Jugar con los huevos', news: { type: 'Loros nuevos volando', tap: 'Pollitos nuevos' }, allGames: 'Todos los juegos', seeProgress: 'Ver mi progreso', collection: 'Mis loros', journey: 'El viaje de Pepa', back: 'Volver al inicio', again: 'Jugar otra vez',
       correct: 'aciertos', pace: 'velocidad habitual', fastest: 'la más rápida', paceNote: 'El calentamiento y alguna respuesta lenta no cuentan.',
       yourAnswers: 'Tus respuestas', roundsSoFar: 'Tus rondas', legendCorrect: 'Aciertos', legendPace: 'Segundos por respuesta', toPractise: 'Volverán pronto',
       reset: 'Borrar todo el progreso',
@@ -40,7 +40,7 @@ window.QuickGame = (() => {
       dare: t => `Reto de velocidad: supera tu récord, ${t}`, newBest: t => `¡Nuevo récord personal: ${t}!`, bestStays: t => `Tu récord sigue en ${t}. ¡Prueba otra vez cuando quieras!`,
       itIs: v => `es ${v}`, nothingDue: 'Nada que repetir. ¡Muy bien!',
       chartAlt: 'Aciertos y segundos por respuesta de las últimas rondas',
-      confirmReset: '¿Borrar las rondas de los dos juegos, todos tus loros y el viaje de Pepa con sus adornos?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
+      confirmReset: '¿Borrar las rondas de todos los juegos, todos tus loros y el viaje de Pepa con sus adornos?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
     }
   });
 
@@ -51,6 +51,7 @@ window.QuickGame = (() => {
         <h1 data-t="heading"></h1>
         <p data-t="intro"></p>
         <button class="cta" id="startBtn" data-t="start"></button>
+        <button class="dare" id="harderBtn" data-t="harder" hidden></button>
         <button class="dare" id="dareBtn" hidden></button>
         <div class="lastline" id="lastLine"></div>
         <a class="ghost" href="../journey/index.html" data-t="journey"></a>
@@ -72,7 +73,7 @@ window.QuickGame = (() => {
       <div class="statnote" data-t="paceNote"></div>
       <div class="best" id="best"></div>
       <div class="compare" id="compare"></div>
-      <div id="newsBlock"><h2 data-t="news"></h2><div class="newborn" id="news"></div></div>
+      <div id="newsBlock"><h2 id="newsTitle"></h2><div class="newborn" id="news"></div></div>
       <h2 data-t="yourAnswers"></h2>
       <ul class="review" id="review"></ul>
       <h2 data-t="roundsSoFar"></h2>
@@ -82,6 +83,7 @@ window.QuickGame = (() => {
       <div class="tricky" id="tricky"></div>
       <div class="actions">
         <button class="cta" id="againBtn" data-t="again"></button>
+        <button class="dare" id="switchBtn" hidden></button>
         <button class="dare" id="dareAgainBtn" hidden></button>
         <button class="ghost" id="homeBtn" data-t="back"></button>
         <button class="ghost" id="resetBtn" data-t="reset"></button>
@@ -93,8 +95,8 @@ window.QuickGame = (() => {
     </dialog>`;
 
   /* kind: 'type' or 'tap'. storeKey: where its rounds are kept. fresh: facts per round still in the egg.
-     newsIcon: the picture for facts that reached a new stage. */
-  function start({ kind, storeKey, fresh = 0, newsIcon, texts }) {
+     missing: asks for a missing number, by tapping or, as the harder step, by typing. */
+  function start({ kind: firstKind, storeKey, fresh = 0, missing = false, texts }) {
     UI.addTexts(texts);
     UI.build(SCREENS);
     document.body.insertAdjacentHTML('beforeend', RESET);
@@ -103,26 +105,32 @@ window.QuickGame = (() => {
     let sessions = [];
     try { const s = JSON.parse(localStorage.getItem(storeKey)); if (s && Array.isArray(s.sessions)) sessions = s.sessions; } catch (e) {}
     const last = () => sessions[sessions.length - 1];
+    // typing takes longer than tapping, so a round is only compared with others of its kind
+    const kindOf = s => s.kind || firstKind;
+    const ofKind = kind => sessions.filter(s => kindOf(s) === kind);
 
     /* ---------- home ---------- */
+    function paintDare(id, best) { $(id).hidden = best == null; $(id).textContent = T().dare(fmt(best)); }
     function paintHome() {
-      const s = last(), best = Round.best(sessions);
+      const s = last(), best = Round.best(ofKind(firstKind));
       $('lastLine').textContent = s ? T().lastLine(s.score, fmt(Round.speed(s)), sessions.length) : '';
       $('historyBtn').hidden = !s;
-      ['dareBtn', 'dareAgainBtn'].forEach(id => { $(id).hidden = best == null; $(id).textContent = T().dare(fmt(best)); });
+      $('harderBtn').hidden = !missing;
+      paintDare('dareBtn', missing ? null : best); // with two ways to play, the challenge waits in the results
     }
     function goHome() { paintHome(); UI.show('home'); setTimeout(() => cheer($('home'), false), 100); }
 
     /* ---------- a round ---------- */
-    function newRound(dare) {
-      Round.play($('play'), { kind, facts: MP.pick(ROUND, fresh), onLeave: goHome, onDone: result => finish(result, dare) });
+    function newRound(kind, dare) {
+      const facts = missing ? MP.pickMissing(ROUND) : MP.pick(ROUND, fresh);
+      Round.play($('play'), { kind, missing, facts, onLeave: goHome, onDone: result => finish(kind, result, dare) });
     }
-    function finish({ answers, score, news }, dare) {
-      const prev = last(), before = Round.best(sessions);
-      const s = { date: new Date().toISOString(), score, items: answers.map(x => [x.a, x.b, x.given, x.ms]) };
+    function finish(kind, { answers, score, news }, dare) {
+      const past = ofKind(kind), prev = past[past.length - 1], before = Round.best(past);
+      const s = { ...(missing && { kind, missing }), date: new Date().toISOString(), score, items: answers.map(x => [x.a, x.b, x.given, x.ms]) };
       sessions = [...sessions, s].slice(-300);
       try { localStorage.setItem(storeKey, JSON.stringify({ sessions })); } catch (e) {}
-      if (kind === 'type') MP.roundRecorded(s.date);
+      if (storeKey === MP.TYPED_KEY) MP.roundRecorded(s.date);
       const isBest = before != null && Round.counts(s) && Round.speed(s) < before;
       view = { s, prev, news, fresh: true, best: isBest ? 'new' : dare ? 'stays' : '', bestTime: isBest ? Round.speed(s) : before };
       UI.show('results'); UI.sfx.finish(); UI.featherShower(score >= 8 ? 50 : 24); cheer($('results'));
@@ -144,34 +152,41 @@ window.QuickGame = (() => {
       return better.length ? T().better(better) : T().steady;
     }
     function paintResults() {
-      const t = T(), { s, news } = view;
-      paintHome();
+      const t = T(), { s, news } = view, kind = kindOf(s), rounds = ofKind(kind);
+      paintHome(); paintDare('dareAgainBtn', Round.best(rounds));
+      $('switchBtn').hidden = !missing; $('switchBtn').textContent = kind === 'tap' ? t.nowType : t.nowTap;
       $('resScore').textContent = s.score + '/10';
       $('resPace').textContent = fmt(Round.speed(s));
       $('resFast').textContent = fmt(Round.fastest(s));
       $('resTitle').textContent = view.fresh ? t.done : t.lastRound;
       say($('results'), view.fresh ? t.cheer(s.score) : t.lookFar, 0);
       $('best').textContent = view.best === 'new' ? t.newBest(fmt(view.bestTime)) : view.best === 'stays' ? t.bestStays(fmt(view.bestTime)) : '';
-      $('compare').textContent = view.fresh ? compared(view) : t.played(sessions.length);
+      $('compare').textContent = view.fresh ? compared(view) : t.played(rounds.length);
       $('newsBlock').hidden = !news.length;
-      $('news').innerHTML = news.map(k => `<span>${icon(newsIcon)}${label(k)}</span>`).join('');
+      $('newsTitle').textContent = t.news[kind];
+      $('news').innerHTML = news.map(k => `<span>${icon(kind === 'type' ? 'flyer' : 'chick')}${label(k)}</span>`).join('');
       $('review').innerHTML = s.items.map(([a, b, given, ms]) => {
-        const right = given === a * b;
+        const right = Round.isRight(s, [a, b, given]);
         return `<li class="${right ? '' : 'miss'}">
-          <span><span class="eq">${a} × ${b} = ${given}</span>${right ? '' : `<span class="fix">${t.itIs(a * b)}</span>`}</span>
+          <span><span class="eq">${missing ? `${a} × <u>${given}</u> = ${a * b}` : `${a} × ${b} = ${given}`}</span>${right ? '' : `<span class="fix">${t.itIs(missing ? b : a * b)}</span>`}</span>
           <span class="t">${right ? '✓' : '✗'} ${ms == null ? '' : fmt(ms)}</span>
         </li>`;
       }).join('');
-      $('chart').innerHTML = roundChart(sessions.map(x => ({ score: x.score, speed: Round.speed(x) })), t.chartAlt);
-      const due = MP.dueKeys();
+      $('chart').innerHTML = roundChart(rounds.map(x => ({ score: x.score, speed: Round.speed(x) })), t.chartAlt);
+      const due = missing ? MP.gapKeys() : MP.dueKeys();
       $('tricky').innerHTML = due.length
         ? due.slice(0, 8).map(k => { const [a, b] = MP.parse(k); return `<span class="chip">${a} × ${b} = ${a * b}</span>`; }).join('')
         : `<span class="muted">${t.nothingDue}</span>`;
     }
 
     /* ---------- wiring ---------- */
-    ['startBtn', 'againBtn'].forEach(id => { $(id).onclick = () => newRound(false); });
-    ['dareBtn', 'dareAgainBtn'].forEach(id => { $(id).onclick = () => newRound(true); });
+    const shown = () => kindOf(view.s);
+    $('startBtn').onclick = () => newRound(firstKind);
+    $('harderBtn').onclick = () => newRound('type');
+    $('againBtn').onclick = () => newRound(shown());
+    $('switchBtn').onclick = () => newRound(shown() === 'tap' ? 'type' : 'tap');
+    $('dareBtn').onclick = () => newRound(firstKind, true);
+    $('dareAgainBtn').onclick = () => newRound(shown(), true);
     $('homeBtn').onclick = goHome;
     $('historyBtn').onclick = () => { view = { s: last(), news: [], best: '' }; UI.show('results'); paintResults(); lightStars(0); };
     $('resetBtn').onclick = () => $('resetAsk').showModal();
