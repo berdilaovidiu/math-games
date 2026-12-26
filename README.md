@@ -5,6 +5,7 @@ Small math games for children, in Spanish and English. They run in the browser w
 - `index.html`: the home page, with the list of games.
 - `parrot-times/`: Parrot Times / Tablas con Pepa, a times tables game. The answers are typed.
 - `pepas-nest/`: Pepa's Nest / El nido de Pepa, an easier one. The player taps the right answer among four eggs.
+- `journey/`: Pepa's journey / El viaje de Pepa, an adventure that takes turns between both games. `data.js` holds the islands, the parrots and the decorations, `texts.js` every word, and `journey.js` the rest. The stops of an expedition are the `STOPS` list in `journey.js`, and `OPEN_ISLANDS` in `data.js` says how many islands can be visited.
 - `shared/progress.js`: which multiplications the player knows and which must come back, shared by both games.
 - `shared/round.js`: one round of questions, typed or tapped, with the warm-up, the pause and how speed is measured.
 - `shared/game.js`: the start and results screens of both games.

@@ -1,0 +1,82 @@
+/* Pepa's journey: the map, the islands, the parrots and the home island. */
+.purse{display:inline-flex;align-items:center;gap:8px;padding:4px 16px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-family:"Sniglet",cursive;font-size:1.2rem}
+.purse svg{width:18px;height:26px;flex:none}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0}
+.bar .heart svg{width:26px;height:28px}
+.lead{text-align:center;color:var(--ink-soft);font-weight:700;margin:6px auto 12px;max-width:44ch}
+.res-title + .lead{margin-top:8px}
+
+/* map */
+.map{position:relative;width:100%;aspect-ratio:4/3;border-radius:28px;overflow:hidden;border:3px solid var(--line);background:#8ADCF0}
+.map > svg{position:absolute;inset:0;width:100%;height:100%}
+.spot{position:absolute;width:21%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:none;background:none;border-radius:30%;touch-action:manipulation}
+.spot svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .2s}
+.spot:not(:disabled):hover svg{transform:scale(1.06)}
+.spot:disabled{cursor:default}
+.spot.home-spot{width:25%}
+.isle.pale{filter:saturate(.35) brightness(1.12)}
+.spot .tag{position:absolute;left:50%;bottom:-4%;transform:translateX(-50%);padding:1px 9px;border-radius:999px;background:#fff;color:#3B1450;font-family:"Sniglet",cursive;font-size:clamp(.72rem,2.4vw,.95rem);white-space:nowrap}
+.spot .tag.done{background:#2E9E68;color:#fff}
+.spot .here{position:absolute;width:38%;height:48%;left:-6%;top:-16%;animation:hover 2.4s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-6px)}}
+
+.trip{margin:18px auto 0;width:100%;max-width:440px;padding:20px;border-radius:24px;border:3px solid var(--line);background:var(--card);text-align:center}
+.trip h2{margin:0 0 4px;font-size:1.5rem;color:var(--flamingo)}
+.trip p{margin:0 0 14px;color:var(--ink-soft);font-weight:700}
+.stops{display:flex;justify-content:center;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.stops li{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-family:"Sniglet",cursive;color:var(--ink-soft)}
+.stops .done{background:var(--good);border-color:var(--good);color:#fff}
+.stops .now{border-color:var(--flamingo);color:var(--flamingo)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0 0}
+.links button{flex:0 1 210px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:8px 14px;border-radius:20px;border:3px solid var(--line);background:var(--card);font-family:"Sniglet",cursive;font-size:1.1rem;touch-action:manipulation}
+.links svg{width:42px;height:46px;flex:none}
+
+/* parrots */
+.flock{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.flock button{position:relative;width:100%;height:100%;padding:8px 2px 8px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-family:"Sniglet",cursive;touch-action:manipulation}
+.flock button > svg{display:block;width:60px;height:66px;margin:0 auto 2px}
+.flock small{display:block;color:var(--ink-soft);font-family:"Nunito",sans-serif;font-weight:800}
+.flock .rare{border-color:var(--mango)}
+.flock .mark{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--good)}
+.flock .mark svg{display:block;width:100%;height:100%}
+.group{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.group span{color:var(--ink-soft);font-family:"Nunito",sans-serif;font-size:.95rem}
+.card-parrot svg{width:150px;height:165px}
+.card-parrot b{display:block;font-family:"Sniglet",cursive;font-size:1.6rem;color:var(--flamingo)}
+.card-parrot .sum{font-family:"Sniglet",cursive;font-size:2rem;margin:4px 0}
+.met{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.met span{width:96px;text-align:center;font-family:"Sniglet",cursive}
+.met svg{display:block;width:72px;height:80px;margin:0 auto;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.met small{display:block;color:var(--ink-soft);font-family:"Nunito",sans-serif;font-weight:800}
+
+/* one island */
+.isle-big{display:block;width:min(260px,60vw);margin:4px auto 0}
+.meter{height:16px;max-width:360px;width:100%;margin:8px auto 14px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--good);transition:width .5s}
+
+/* the storm: darker sky, same calm rules */
+.stormy{--bg:#DDE3F5;--bg2:#A9B4DC;--line:#C3CBE8}
+.stormy .cta{background:#4A5BB5;box-shadow:0 6px 0 #35428A}
+@media (prefers-color-scheme:dark){.stormy{--bg:#161B38;--bg2:#2B3566;--line:#3A4680}}
+.stormcloud{display:block;width:120px;margin:0 auto}
+.stormcloud g{fill:#8E9CC9}
+.card-parrot .muted::first-letter{text-transform:uppercase}
+
+/* home island */
+.scene{position:relative;width:100%;aspect-ratio:4/3;border-radius:28px;overflow:hidden;border:3px solid var(--line);touch-action:pan-y}
+.scene > svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .bird{position:absolute;width:8.5%;transform:translate(-50%,-60%)}
+.scene .bird svg,.thing svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+.thing{position:absolute;transform:translate(-50%,-50%);padding:0;border:none;background:none;border-radius:12px;touch-action:none;cursor:grab}
+.thing.held{cursor:grabbing;filter:drop-shadow(0 8px 8px rgba(59,20,80,.35))}
+.thing svg.hop{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+.shop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.shop button{width:100%;height:100%;padding:10px 8px;border-radius:18px;border:2px solid var(--line);background:var(--card);touch-action:manipulation}
+.shop button > svg{display:block;width:64px;height:64px;margin:0 auto 4px}
+.shop b{display:block;font-family:"Sniglet",cursive}
+.shop small{display:inline-flex;align-items:center;gap:5px;min-height:24px;color:var(--ink-soft);font-weight:800}
+.shop small svg{width:12px;height:18px}
+.shop .can{border-color:var(--flamingo)}
+.shop .far > svg{opacity:.45;filter:saturate(.4)}
+.shop .mine{border-color:var(--good)}
+.ask .pic svg{width:110px;height:110px}

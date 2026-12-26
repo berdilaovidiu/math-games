@@ -48,6 +48,7 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
 .intro{margin:0 auto 28px;text-align:center;color:var(--ink-soft);font-size:1.08rem}
 .games{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
 .games li{flex:0 1 340px}
+.games .big{flex-basis:100%}
 .game{display:flex;flex-direction:column;align-items:center;height:100%;padding:20px;border-radius:24px;background:var(--card);border:3px solid var(--line);
   color:inherit;text-decoration:none;text-align:center;transition:transform .15s,border-color .15s}
 .game:hover{transform:translateY(-4px);border-color:var(--flamingo)}
@@ -103,6 +104,13 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
       <circle cx="38" cy="43" r="5" fill="#2B0B3A"/><circle cx="62" cy="43" r="5" fill="#2B0B3A"/>
       <path d="M41 50 C44 45 56 45 59 50 C58 59 53 64 50 66 C47 64 42 59 41 50Z" fill="#FFB627"/>
     </symbol>
+    <symbol id="island" viewBox="0 0 200 160">
+      <ellipse cx="100" cy="132" rx="98" ry="24" fill="#8ADCF0"/><ellipse cx="100" cy="124" rx="78" ry="20" fill="#FFE3A3"/>
+      <path d="M36 120 C48 88 78 84 100 86 C126 82 154 92 166 120 C134 134 66 134 36 120Z" fill="#4CBF7A"/>
+      <path d="M144 112 C140 84 146 64 154 46" stroke="#A8714A" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <g fill="#2A8A5A"><path d="M154 46 C136 24 112 30 104 50 C122 42 138 42 154 46Z"/><path d="M154 46 C168 20 192 28 196 50 C180 42 168 42 154 46Z"/><path d="M154 46 C132 46 120 62 120 78 C132 64 142 54 154 46Z"/><path d="M154 46 C174 48 186 64 182 80 C174 64 164 54 154 46Z"/></g>
+      <use href="#parrot" x="38" y="2" width="92" height="118"/>
+    </symbol>
     <symbol id="nest" viewBox="0 0 180 160">
       <ellipse cx="90" cy="112" rx="84" ry="24" fill="#6B4128"/>
       <use href="#chick" x="50" y="14" width="80" height="80"/>
@@ -130,8 +138,13 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
 <script>
 (() => {
   // To add a game: put it in its own folder and add an entry here.
-  // "picture" is the id of an SVG symbol defined at the top of this page.
+  // "picture" is the id of an SVG symbol defined at the top of this page. "big" gives it the whole row.
   const GAMES = [
+    {
+      folder: 'journey', picture: 'island', viewBox: '0 0 200 160', big: true,
+      en: { name: "Pepa's journey", about: 'An adventure with both games: visit the islands and bring 45 lost parrots home.' },
+      es: { name: 'El viaje de Pepa', about: 'Una aventura con los dos juegos: visita las islas y lleva a casa a 45 loros perdidos.' }
+    },
     {
       folder: 'parrot-times', picture: 'parrot', viewBox: '0 0 140 180',
       en: { name: 'Parrot Times', about: 'Times tables from 1 × 1 to 9 × 9, ten questions a round.' },
@@ -159,7 +172,7 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
     document.title = $('title').textContent = t.title;
     $('intro').textContent = t.intro;
     $('games').innerHTML = GAMES.map(g => `
-      <li><a class="game" href="${g.folder}/index.html">
+      <li class="${g.big ? 'big' : ''}"><a class="game" href="${g.folder}/index.html">
         <svg viewBox="${g.viewBox}" aria-hidden="true"><use href="#${g.picture}"/></svg>
         <h2>${g[lang].name}</h2>
         <p>${g[lang].about}</p>
