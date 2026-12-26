@@ -8,6 +8,10 @@
  * A stage is never lost. A miss sets `due`, the number of right answers the fact still needs,
  * in any game. While a fact is due it keeps coming back and cannot reach a new stage.
  *
+ * A missing number (6 × ? = 42) leans on the same fact but is harder, so missing one says little about
+ * 6 × 7 itself. It sets `gap` instead of `due`: the fact comes back as a missing number, and a parrot
+ * that already flies keeps flying. Right answers count for the fact like any other.
+ *
  * Every right answer, in any game, earns a feather to spend on Pepa's home island. `feathers` only
  * ever grows: what was spent is worked out from what was bought.
  *
@@ -17,6 +21,7 @@ window.MathProgress = (() => {
   const KEY = 'math-games-progress-v1';
   const TYPED_KEY = 'parrot-times-v1';   // rounds of Parrot Times
   const TAPPED_KEY = 'pepas-nest-v1';    // rounds of Pepa's Nest
+  const GAPS_KEY = 'lost-numbers-v1';    // rounds of Lost numbers
   const JOURNEY_KEY = 'pepas-journey-v1'; // Pepa's journey: islands, expedition and decorations
   const REPEATS = 3;                     // right answers needed after a miss
   const MAX_DUE_PER_ROUND = 4;           // so a round is never made only of hard ones
@@ -38,21 +43,26 @@ window.MathProgress = (() => {
   const get = key => state.facts[key] || { stage: EGG, due: 0 };
   const misses = key => get(key).miss || 0;
 
-  function apply(a, b, typed, right) {
+  function apply(a, b, typed, right, missing) {
     const key = factKey(a, b), f = { ...get(key) };
-    if (right) state.feathers++; else f.miss = (f.miss || 0) + 1;
-    f.due = right ? Math.max(0, f.due - 1) : REPEATS;
-    const reached = right && !f.due ? (typed ? PARROT : CHICK) : EGG;
+    if (right) {
+      state.feathers++;
+      f.due = Math.max(0, f.due - 1);
+      if (missing && f.gap) f.gap--;
+    } else if (missing) f.gap = REPEATS;
+    else { f.miss = (f.miss || 0) + 1; f.due = REPEATS; }
+    const reached = right && !f.due && !(missing && f.gap) ? (typed ? PARROT : CHICK) : EGG;
     const isNew = reached > f.stage;
     if (isNew) f.stage = reached;
     state.facts[key] = f;
     return { key, stage: f.stage, due: f.due, isNew };
   }
 
-  /* Records one answer as soon as it is given. Returns { key, stage, due, isNew }. */
-  function record(a, b, typed, right) {
+  /* Records one answer as soon as it is given. missing: b was the number to find.
+     Returns { key, stage, due, isNew }. */
+  function record(a, b, typed, right, missing = false) {
     load();
-    const result = apply(a, b, typed, right);
+    const result = apply(a, b, typed, right, missing);
     write(KEY, state);
     return result;
   }
@@ -96,7 +106,11 @@ window.MathProgress = (() => {
     return list;
   }
 
+  // facts in a random order, each one either way round
+  const toPairs = keys => shuffle([...keys]).map(k => { const [a, b] = parse(k); return Math.random() < .5 ? [a, b] : [b, a]; });
+
   const dueKeys = () => ALL.filter(k => get(k).due).sort((x, y) => get(y).due - get(x).due);
+  const gapKeys = () => ALL.filter(k => get(k).gap).sort((x, y) => get(y).gap - get(x).gap);
   // the ones that must come back first, then the ones missed most often
   const hardest = () => shuffle(ALL.filter(k => get(k).due || misses(k))).sort((x, y) => get(y).due - get(x).due || misses(y) - misses(x));
 
@@ -111,7 +125,18 @@ window.MathProgress = (() => {
     for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) pairs.push(factKey(a, b));
     for (const k of shuffle(pairs)) { if (chosen.size >= n) break; if (!get(k).due) chosen.add(k); }
     dueKeys().forEach(k => { if (chosen.size < n) chosen.add(k); }); // only when almost everything is due
-    return shuffle([...chosen].slice(0, n)).map(k => { const [a, b] = parse(k); return Math.random() < .5 ? [a, b] : [b, a]; });
+    return toPairs([...chosen].slice(0, n));
+  }
+
+  /* The same for missing numbers: some that were missed that way, then facts the player already
+     knows, and others only when those are not enough. 1 × ? = 7 gives itself away, so at most two of those. */
+  function pickMissing(n) {
+    load();
+    const chosen = new Set(shuffle(gapKeys()).slice(0, MAX_DUE_PER_ROUND));
+    const rest = shuffle(ALL.filter(k => !get(k).gap)), known = rest.filter(k => get(k).stage > EGG);
+    const ofOne = known.filter(k => k.startsWith('1x')), good = shuffle(known.filter(k => !ofOne.includes(k)).concat(ofOne.slice(0, 2)));
+    for (const k of [...good, ...rest.filter(k => !known.includes(k)), ...ofOne, ...gapKeys()]) { if (chosen.size >= n) break; chosen.add(k); }
+    return toPairs(chosen);
   }
 
   /* All 45 facts in order: [{ key, a, b, stage, due }] */
@@ -123,7 +148,7 @@ window.MathProgress = (() => {
   /* Forgets everything, in every game. */
   function clearAll() {
     state = { ...EMPTY(), counted: true };
-    [KEY, TYPED_KEY, TAPPED_KEY, JOURNEY_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, TYPED_KEY, TAPPED_KEY, GAPS_KEY, JOURNEY_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   }
 
   const typedStore = read(TYPED_KEY);
@@ -133,5 +158,5 @@ window.MathProgress = (() => {
   // a page restored by the Back button would still hold the old numbers
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-  return { TYPED_KEY, TAPPED_KEY, JOURNEY_KEY, EGG, CHICK, PARROT, factKey, parse, record, roundRecorded, dueKeys, hardest, feathers, addFeathers, pick, collection, clearAll, shuffle };
+  return { TYPED_KEY, TAPPED_KEY, GAPS_KEY, JOURNEY_KEY, EGG, CHICK, PARROT, factKey, parse, record, roundRecorded, dueKeys, gapKeys, hardest, feathers, addFeathers, pick, pickMissing, toPairs, collection, clearAll, shuffle };
 })();

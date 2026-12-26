@@ -94,7 +94,8 @@ a.cta{text-align:center;text-decoration:none}
 .question{font-family:"Sniglet",cursive;font-weight:800;text-align:center;font-size:clamp(3rem,14vw,4.6rem);line-height:1;margin:12px 0 18px;color:var(--ink);white-space:nowrap}
 .type .question{margin:8px 0 10px}
 .question .x{color:var(--flamingo)}
-.question .gap{color:var(--orchid)}
+.question .gap{display:inline-block;min-width:1.15em;padding:.12em .1em .06em;border:4px dashed var(--orchid);border-radius:50%/58% 58% 42% 42%;background:var(--card);color:var(--orchid)}
+.question .gap.filled{border-style:solid}
 .question .ans{color:var(--good)}
 .question.in{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -165,11 +166,12 @@ a.cta{text-align:center;text-decoration:none}
   .type.on{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:28px}
   .type .pad,.type .rest{margin:0 auto}
   .type .question{font-size:5.2rem}
+  .type .question:has(.gap){font-size:4.4rem}
 }
 @media (orientation:landscape) and (max-height:620px){
   .type .parrot{width:96px}
   .type .key{height:64px;font-size:2rem}
-  .type .question{font-size:3.8rem;margin:2px 0}
+  .type .question,.type .question:has(.gap){font-size:3.8rem;margin:2px 0}
 }
 
 /* small phones: a smaller Pepa, so the keypad fits */
@@ -198,6 +200,7 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
 .review li{background:var(--card);border-radius:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;border-left:6px solid var(--good)}
 .review li.miss{border-left-color:var(--miss)}
 .review .eq{font-family:"Sniglet",cursive;font-size:1.1rem}
+.review u{color:var(--orchid);text-decoration-thickness:2px;text-underline-offset:3px}
 .review .fix{color:var(--miss);font-size:.85rem;display:block}
 .review .t{color:var(--ink-soft);font-size:.85rem;white-space:nowrap}
 .chartwrap{background:var(--card);border-radius:20px;padding:12px;overflow-x:auto}

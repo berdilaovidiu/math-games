@@ -1,5 +1,6 @@
 /*
  * One round of questions, answered by typing (Parrot Times) or by tapping an egg (Pepa's Nest).
+ * Either way it can ask for the result or for a missing number (Lost numbers).
  *
  * It is meant to feel calm:
  *  - nothing starts until the player taps, and no clock is ever shown;
@@ -39,8 +40,10 @@ window.Round = (() => {
   /* ---------- speed ----------
      A round's speed is the middle one of its timed right answers, so one slow answer does not
      change it and fast guessing does not help. It is worked out from the saved answers
-     [a, b, given, ms], so older rounds are measured the same way as new ones. */
-  const timed = s => s.items.filter(([a, b, given, ms], i) => i > 0 && ms != null && given === a * b).map(x => x[3]).sort((x, y) => x - y);
+     [a, b, given, ms], so older rounds are measured the same way as new ones. In a round marked
+     `missing`, the number to find was b. */
+  const isRight = (s, [a, b, given]) => given === (s.missing ? b : a * b);
+  const timed = s => s.items.filter((x, i) => i > 0 && x[3] != null && isRight(s, x)).map(x => x[3]).sort((x, y) => x - y);
   function speed(s) {
     const t = timed(s), mid = t.length >> 1;
     return !t.length ? null : t.length % 2 ? t[mid] : Math.round((t[mid - 1] + t[mid]) / 2);
@@ -115,7 +118,7 @@ window.Round = (() => {
         <div class="qmeta"><span class="qcount"></span><button class="pause"></button></div>
         ${UI.perch()}
         <div class="question" aria-live="polite"></div>
-        ${typing ? '<div class="answer"></div>' : NEST}
+        ${!typing ? NEST : missing ? '' : '<div class="answer"></div>'}
       </div>
       ${typing ? `<div class="pad">${KEYS.map(k => `<button class="key ${k.length > 1 ? k : ''}" data-k="${k}">${k === 'del' ? '⌫' : k === 'go' ? '✓' : k}</button>`).join('')}</div>` : ''}
       <div class="rest"><h2></h2><p></p><button class="cta"></button><button class="ghost"></button></div>`;
@@ -123,6 +126,7 @@ window.Round = (() => {
     const el = sel => host.querySelector(sel);
     const rest = el('.rest'), pauseBtn = el('.pause');
     const now = () => queue[pos];
+    const box = () => el(missing ? '.gap' : '.answer'); // where the typed number shows
 
     /* ---------- drawing ---------- */
     function paintSlots() {
@@ -137,8 +141,8 @@ window.Round = (() => {
       q.setAttribute('aria-label', T().times(a, missing && !solved ? '?' : b) + (missing || solved ? ` = ${a * b}` : ''));
     }
     function paintAnswer() {
-      el('.answer').textContent = input || '?';
-      el('.answer').classList.toggle('filled', !!input);
+      box().textContent = input || '?';
+      box().classList.toggle('filled', !!input);
       el('.go').disabled = !input;
     }
     function paintWords() {
@@ -152,10 +156,11 @@ window.Round = (() => {
       el('.rest .cta').textContent = words.go;
       el('.rest .ghost').textContent = t.leave;
       if (typing) {
-        el('.answer').setAttribute('aria-label', t.yourAnswer);
+        if (!missing) box().setAttribute('aria-label', t.yourAnswer);
         el('.del').setAttribute('aria-label', t.del); el('.go').setAttribute('aria-label', t.submit);
       }
       if (phase === 'ask' || phase === 'fix') paintQuestion(phase === 'fix');
+      if (phase === 'ask' && typing) paintAnswer();
       if (phase === 'fix') say(host, t.fix(target(q)), 0);
     }
 
@@ -199,8 +204,9 @@ window.Round = (() => {
     function ask() {
       phase = 'ask'; pauseBtn.disabled = false;
       const { a, b } = now();
+      input = '';
       paintSlots(); paintWords(); animate(el('.question'), 'in');
-      if (typing) { input = ''; paintAnswer(); } else {
+      if (!typing) {
         options = MP.shuffle([target(now()), ...(missing ? wrongFactors(b) : wrongAnswers(a, b))]);
         el('.eggs').innerHTML = options.map((v, i) => `<button class="egg" data-i="${i}" aria-label="${v}">${EGG(v)}</button>`).join('');
       }
@@ -210,7 +216,7 @@ window.Round = (() => {
     function record(given) {
       const q = now(), correct = given === target(q);
       const ms = q.held || q.extra || !answers.length ? null : Math.round(performance.now() - since);
-      const fact = MP.record(q.a, q.b, typing && !missing, correct);
+      const fact = MP.record(q.a, q.b, typing, correct, missing);
       if (fact.isNew) news.push(fact.key);
       if (!q.extra) {
         q.slot ??= answers.length;
@@ -241,6 +247,7 @@ window.Round = (() => {
         return;
       }
       if (k === 'del') input = input.slice(0, -1);
+      else if (missing) input = k; // one digit is always enough, so a new one replaces it
       else if (input.length < 2) input = (input === '0' ? '' : input) + k;
       sfx.key(); paintAnswer();
     }
@@ -305,5 +312,5 @@ window.Round = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden && live) live.pause(); });
   UI.onLang(() => { if (live) live.paintWords(); });
 
-  return { play, speed, fastest, best, counts };
+  return { play, isRight, speed, fastest, best, counts };
 })();

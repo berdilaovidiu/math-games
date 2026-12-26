@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lost numbers</title>
+<meta name="description" content="Find the missing number: 6 × ? = 42. Encuentra el número que falta: 6 × ? = 42.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+<script src="../shared/shapes.js"></script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/round-chart.js"></script>
+<script src="../shared/round.js"></script>
+<script src="../shared/game.js"></script>
+<script>
+QuickGame.start({
+  kind: 'tap', storeKey: MathProgress.GAPS_KEY, missing: true,
+  texts: {
+    en: {
+      title: 'Lost numbers', heading: 'Lost numbers', hello: 'Help me look!',
+      intro: 'A number has flown away: 6 × ? = 42. Find it among the eggs, or type it when you want something harder.'
+    },
+    es: {
+      title: 'Números perdidos', heading: 'Números perdidos', hello: '¡Ayúdame a buscar!',
+      intro: 'Un número se ha ido volando: 6 × ? = 42. Búscalo entre los huevos, o escríbelo si quieres algo más difícil.'
+    }
+  }
+});
+</script>
+</body>
+</html>

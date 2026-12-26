@@ -17,13 +17,14 @@
   /* The stops of an expedition, in order. Eggs, where the answer is recognised, take turns with typing,
      where it has to be remembered. To add a game, teach Round a new kind and add a stop for it.
        focus   which multiplications of the current island it is for
-       hard    how many of the ones she misses it brings back */
+       hard    how many of the ones she misses it brings back
+       then    what changes in the last branch, once she knows enough multiplications for it */
   const isNew = f => f.stage === MP.EGG || f.due > 0;               // needs the eggs first
   const isKnown = f => f.stage > MP.EGG && f.due <= 1;              // recognised, so ready to be typed
   const STOPS = [
     { id: 'nest', kind: 'tap', focus: isNew, hard: 2 },
     { id: 'type', kind: 'type', focus: f => isKnown(f) && !ready(f), hard: 1 },
-    { id: 'missing', kind: 'tap', missing: true, focus: isNew, hard: 2 },
+    { id: 'missing', kind: 'tap', missing: true, focus: isNew, hard: 2, then: { kind: 'type', focus: isKnown } },
     { id: 'recall', kind: 'type', focus: f => isKnown(f) && !ready(f), hard: 2 },
     { id: 'tricky', kind: 'tap', focus: isNew, hard: 5 },
     { id: 'calm', kind: 'type', focus: f => isKnown(f) && !ready(f), hard: 2 } // or the storm, when it is open
@@ -55,12 +56,12 @@
 
   /* ---------- choosing questions ---------- */
   let lastAsked = []; // so two branches in a row are not the same
-  const toPairs = keys => MP.shuffle([...keys]).map(k => { const [a, b] = MP.parse(k); return Math.random() < .5 ? [a, b] : [b, a]; });
   function branchFacts(stop) {
     const all = facts(), island = current(), chosen = new Set();
     const add = (keys, max) => { for (const k of keys) { if (max <= 0 || chosen.size >= PER_BRANCH) return; if (!chosen.has(k)) { chosen.add(k); max--; } } };
     const rested = keys => [...keys].sort((x, y) => lastAsked.includes(x) - lastAsked.includes(y));
     const suits = k => stop.kind === 'tap' || all[k].stage > MP.EGG; // never ask to type what was not even recognised yet
+    if (stop.missing) add(rested(MP.gapKeys().filter(suits)), 3);
     if (island) add(rested(MP.shuffle(island.keys.filter(k => stop.focus(all[k])))), 4);
     if (island) add(rested(MP.shuffle((state.retry[island.table] || []).filter(k => stop.focus(all[k])))), 3);
     add(rested(MP.hardest().filter(suits).filter(k => stop.kind === 'tap' || all[k].due <= 1)), stop.hard);
@@ -69,7 +70,7 @@
     add(rested(everything.filter(suits)), PER_BRANCH);
     add(rested(everything), PER_BRANCH);
     lastAsked = [...chosen];
-    return toPairs(chosen);
+    return MP.toPairs(chosen);
   }
   // the island's hardest ones, then the hardest from anywhere she has been
   function stormFacts(island) {
@@ -77,7 +78,7 @@
     const known = Object.keys(all).filter(k => all[k].stage > MP.EGG);
     const chosen = new Set(byMiss(island.keys).slice(0, 6));
     for (const k of [...hard.filter(k => known.includes(k)), ...byMiss(island.keys), ...MP.shuffle(known), ...MP.shuffle(Object.keys(all))]) { if (chosen.size >= STORM) break; chosen.add(k); }
-    return toPairs(chosen);
+    return MP.toPairs(chosen);
   }
 
   /* ---------- drawings ---------- */
@@ -196,13 +197,16 @@
     const { trip } = state;
     if (trip.resting) { trip.resting = false; save(); }
     if (stopNow() === 'storm') { storm(current(), true); return; }
-    const stop = STOPS[trip.stop], before = MP.feathers();
+    const before = MP.feathers();
+    let stop = STOPS[trip.stop];
+    const harder = !!stop.then && trip.branch === BRANCHES - 1 && Object.values(facts()).filter(isKnown).length >= PER_BRANCH;
+    if (harder) stop = { ...stop, ...stop.then };
     view = { id: 'play' }; document.body.classList.remove('stormy');
     Round.play($('play'), {
       kind: stop.kind, missing: stop.missing, facts: branchFacts(stop), timed: false, onLeave: backToMap,
       ready: () => {
         const [name, how] = T().stops[stop.id];
-        return trip.branch ? { title: T().branch(trip.branch + 1, BRANCHES), text: T().branchText, go: T().carryOn }
+        return trip.branch ? { title: T().branch(trip.branch + 1, BRANCHES), text: harder ? T().branchHarder : T().branchText, go: T().carryOn }
           : { title: name, text: how, go: T().fly };
       },
       onDone: ({ answers, news }) => {

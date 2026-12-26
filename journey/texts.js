@@ -16,7 +16,7 @@ UI.addTexts({
       tricky: ['Old friends cove', 'Eggs with the ones that need another visit.'], recall: ['Whispering woods', 'Type the answers you know by heart.'],
       calm: ['The flight home', 'A last mixed flight before the rest.'], storm: ['The storm', 'Ten questions. Get eight right and the parrots fly home.']
     },
-    branch: (i, n) => `Branch ${i} of ${n}`, branchText: 'Stretch your wings. Go on when you like.', fly: "Let's fly!",
+    branch: (i, n) => `Branch ${i} of ${n}`, branchText: 'Stretch your wings. Go on when you like.', branchHarder: 'This time, type the missing number. No rush.', fly: "Let's fly!",
     landed: name => `You made it: ${name}`, landedText: 'Everything is saved. Go on, or stop here for today.',
     rightCount: r => `${r} right ${r === 1 ? 'answer' : 'answers'}`, earned: n => `+${n} feathers`, bonus: n => `Expedition gift: +${n} feathers`,
     newParrots: 'Now flying with you', newChicks: 'New chicks', lookAgain: 'Worth another look', allRight: 'Not a single one missed!',
@@ -48,7 +48,7 @@ UI.addTexts({
       tricky: ['Cala de los viejos amigos', 'Huevos con las que necesitan otra visita.'], recall: ['Bosque de los susurros', 'Escribe las que te sabes de memoria.'],
       calm: ['El vuelo a casa', 'Un último vuelo variado antes de descansar.'], storm: ['La tormenta', 'Diez preguntas. Con ocho aciertos, los loros vuelan a casa.']
     },
-    branch: (i, n) => `Rama ${i} de ${n}`, branchText: 'Estira las alas. Sigue cuando quieras.', fly: '¡A volar!',
+    branch: (i, n) => `Rama ${i} de ${n}`, branchText: 'Estira las alas. Sigue cuando quieras.', branchHarder: 'Esta vez, escribe el número que falta. Sin prisa.', fly: '¡A volar!',
     landed: name => `Has llegado: ${name}`, landedText: 'Todo está guardado. Sigue, o déjalo aquí por hoy.',
     rightCount: r => `${r} ${r === 1 ? 'acierto' : 'aciertos'}`, earned: n => `+${n} plumas`, bonus: n => `Regalo de la expedición: +${n} plumas`,
     newParrots: 'Ahora vuelan contigo', newChicks: 'Pollitos nuevos', lookAgain: 'Para mirarlas otra vez', allRight: '¡No has fallado ninguna!',
