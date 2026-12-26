@@ -23,7 +23,7 @@ window.QuickGame = (() => {
       dare: t => `Speed challenge: beat my best, ${t}`, newBest: t => `New personal best: ${t}!`, bestStays: t => `Your best is still ${t}. Try again any time!`,
       itIs: v => `it's ${v}`, nothingDue: 'Nothing to repeat. Well done!',
       chartAlt: 'Correct answers and seconds per answer for recent rounds',
-      confirmReset: 'Clear the rounds of every game, all your parrots and Pepa\'s journey with its decorations?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
+      confirmReset: 'Clear the rounds of every game, all your parrots, Pepa\'s journey with its decorations and Curry and Sara\'s whole family?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
     },
     es: {
       start: 'Jugar', harder: 'Más difícil: escribe el número', nowType: 'Ahora prueba a escribirlos', nowTap: 'Jugar con los huevos', news: { type: 'Loros nuevos volando', tap: 'Pollitos nuevos' }, seeProgress: 'Ver mi progreso', collection: 'Mis loros', journey: 'El viaje de Pepa', back: 'Volver al inicio', again: 'Jugar otra vez',
@@ -40,7 +40,7 @@ window.QuickGame = (() => {
       dare: t => `Reto de velocidad: supera tu récord, ${t}`, newBest: t => `¡Nuevo récord personal: ${t}!`, bestStays: t => `Tu récord sigue en ${t}. ¡Prueba otra vez cuando quieras!`,
       itIs: v => `es ${v}`, nothingDue: 'Nada que repetir. ¡Muy bien!',
       chartAlt: 'Aciertos y segundos por respuesta de las últimas rondas',
-      confirmReset: '¿Borrar las rondas de todos los juegos, todos tus loros y el viaje de Pepa con sus adornos?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
+      confirmReset: '¿Borrar las rondas de todos los juegos, todos tus loros, el viaje de Pepa con sus adornos y toda la familia de Curry y Sara?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
     }
   });
 

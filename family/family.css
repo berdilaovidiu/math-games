@@ -1,0 +1,91 @@
+/* Curry and Sara's family: the cage, the chicks and the album. */
+.lead{text-align:center;color:var(--ink-soft);font-weight:700;margin:6px auto 12px;max-width:44ch}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0}
+.purse{display:inline-flex;align-items:center;gap:8px;padding:4px 16px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-family:"Sniglet",cursive;font-size:1.15rem}
+.seed{width:14px;height:20px;flex:none}
+
+.cage{display:block;width:100%;max-width:min(520px,62vh);margin:14px auto 0;padding:0;border:3px solid var(--line);border-radius:28px;overflow:hidden;background:none;touch-action:manipulation}
+.cage svg{display:block;width:100%;height:auto}
+.toy-swing{animation:sway 3.4s ease-in-out infinite;transform-origin:227px 62px}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+
+.task{margin:16px auto 0;width:100%;max-width:440px;padding:18px 20px 22px;border-radius:24px;border:3px solid var(--line);background:var(--card);text-align:center}
+.task h2{margin:0 0 4px;font-size:1.5rem;color:var(--flamingo);overflow-wrap:anywhere}
+.task p{margin:0 0 12px;color:var(--ink-soft);font-weight:700}
+.meter{height:16px;margin:0 auto 6px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--mango);transition:width .6s}
+.task .count{font-size:.95rem;margin-bottom:14px}
+.path{display:flex;justify-content:center;gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.path li{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;overflow:hidden;opacity:.55}
+.path svg{width:34px;height:40px}
+.path .done{opacity:1;border-color:var(--good)}
+.path .here{opacity:1;border-color:var(--flamingo)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0 0}
+.links button{flex:0 1 210px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:8px 14px;border-radius:20px;border:3px solid var(--line);background:var(--card);font-family:"Sniglet",cursive;font-size:1.1rem;touch-action:manipulation}
+.links svg{width:36px;height:46px;flex:none}
+
+/* who is who */
+.pair{display:flex;justify-content:center;gap:14px;margin:10px 0}
+.pair div{flex:0 1 190px;padding:12px 8px;border-radius:24px;border:3px solid var(--line);background:var(--card);text-align:center;font-family:"Sniglet",cursive;font-size:1.5rem;color:var(--flamingo)}
+.pair svg{display:block;width:min(130px,80%);height:auto;margin:0 auto 6px}
+.pair small{display:block;color:var(--ink-soft);font-family:"Nunito",sans-serif;font-weight:800;font-size:.95rem}
+
+/* something happened */
+.res-title{margin-top:14px}
+.big-pic svg{display:block;width:min(210px,50vw);height:auto;margin:6px auto 0;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.big-pic.fly svg{animation:takeoff 1.8s ease-in-out}
+@keyframes takeoff{0%{transform:translateY(0)}35%{transform:translate(-40px,-46px) rotate(-10deg)}70%{transform:translate(40px,-60px) rotate(8deg)}100%{transform:none}}
+.res-title{overflow-wrap:anywhere}
+.fact{margin:14px auto;max-width:440px;padding:14px 18px;border-radius:20px;background:var(--bg2);font-weight:700;text-align:center}
+.fact b{display:block;font-family:"Sniglet",cursive;color:var(--orchid);font-size:1.1rem}
+.tricky{justify-content:center}
+
+/* choosing name and colours */
+.choose{width:100%;max-width:440px;margin:0 auto}
+.choose h2{text-align:center;margin:16px 0 8px}
+.namerow{display:flex;gap:8px}
+.namerow input{flex:1;min-width:0;height:56px;padding:0 16px;border-radius:18px;border:3px solid var(--orchid);background:var(--card);color:var(--ink);font-family:"Sniglet",cursive;font-size:1.5rem;text-align:center}
+.namerow input:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+.namerow button{width:56px;height:56px;border-radius:18px;border:3px solid var(--line);background:var(--card);font-size:1.6rem;touch-action:manipulation}
+.picks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.picks button{min-width:52px;height:52px;border-radius:18px;border:3px solid var(--line);background:var(--card);touch-action:manipulation;font-family:"Sniglet",cursive;font-size:1.05rem;padding:0 14px}
+.picks .dot{padding:0;border-radius:50%;border-width:4px}
+.picks [aria-pressed="true"]{border-color:var(--flamingo);box-shadow:0 0 0 3px var(--flamingo)}
+.looks{display:flex;justify-content:center;align-items:flex-end;gap:18px}
+.looks span{text-align:center;color:var(--ink-soft);font-weight:800}
+.looks svg{display:block;width:110px;height:auto;margin:0 auto}
+.looks span:last-child svg{width:150px}
+.cta:disabled{opacity:.45}
+
+/* album */
+.couple{display:flex;justify-content:center;align-items:flex-end;gap:8px;font-family:"Sniglet",cursive;text-align:center}
+.couple svg{display:block;width:96px;height:auto}
+.couple i{align-self:center;font-style:normal;font-size:1.6rem}
+.tree{width:86%;height:26px;margin:4px auto 10px;border:4px solid var(--mango);border-bottom:none;border-radius:20px 20px 0 0;position:relative}
+.tree::before{content:"";position:absolute;left:50%;top:-16px;height:14px;border-left:4px solid var(--mango)}
+.kids{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kids button{width:100%;height:100%;padding:10px 4px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-family:"Sniglet",cursive;font-size:1.05rem;overflow-wrap:anywhere;touch-action:manipulation}
+.kids button:disabled{opacity:.55;cursor:default}
+.kids svg{display:block;width:70px;height:90px;margin:0 auto 4px}
+.kids small{display:block;color:var(--ink-soft);font-family:"Nunito",sans-serif;font-weight:800}
+.card svg{width:130px;height:auto}
+.card b{display:block;font-family:"Sniglet",cursive;font-size:1.7rem;color:var(--flamingo);overflow-wrap:anywhere}
+.card p{margin:6px 0 10px}
+
+/* toys */
+.shop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.shop button{width:100%;height:100%;padding:10px 8px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);touch-action:manipulation}
+.shop button > svg{display:block;width:84px;height:60px;margin:0 auto 6px}
+.shop b{display:block;font-family:"Sniglet",cursive}
+.shop small{display:inline-flex;align-items:center;gap:5px;color:var(--ink-soft);font-weight:800}
+.shop .can{border-color:var(--flamingo)}
+.shop .far > svg{opacity:.45;filter:saturate(.4)}
+.shop .mine{border-color:var(--good)}
+
+/* tablet and computer in landscape: the cage on the left, what to do on the right */
+@media (orientation:landscape) and (min-width:800px){
+  .app:has(#home.on){max-width:1040px}
+  #home.on{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:28px;align-items:center}
+  #home .side{min-width:0}
+  .cage{max-width:min(520px,calc((100vh - 110px)*.95))}
+}

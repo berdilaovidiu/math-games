@@ -148,11 +148,18 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
   </main>
 </div>
 
+<script src="family/art.js"></script>
 <script>
 (() => {
+  document.querySelector('defs').insertAdjacentHTML('beforeend', `<symbol id="family" viewBox="0 0 240 180">${FamilyArt.couple()}</symbol>`);
   // To add a game: put it in its own folder and add an entry here.
   // "picture" is the id of an SVG symbol defined at the top of this page. "big" gives it the whole row.
   const GAMES = [
+    {
+      folder: 'family', picture: 'family', viewBox: '0 0 240 180', big: true,
+      en: { name: "Curry and Sara's family", about: 'Get the nest ready, keep the eggs warm and raise nine chicks, with the times tables.' },
+      es: { name: 'La familia de Curry y Sara', about: 'Prepara el nido, da calor a los huevos y cría nueve pollitos, con las tablas.' }
+    },
     {
       folder: 'journey', picture: 'island', viewBox: '0 0 200 160', big: true,
       en: { name: "Pepa's journey", about: 'An adventure with all the games: visit the islands and bring 45 lost parrots home.' },

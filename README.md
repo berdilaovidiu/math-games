@@ -8,6 +8,7 @@ Small math games for children, in Spanish and English. They run in the browser w
 - `lost-numbers/`: Lost numbers / Números perdidos, multiplications with a number missing (6 × ? = 42), which prepares for division. Tapped among eggs or, as the harder step, typed.
 - `pepas-stories/`: Pepa's Stories / Los problemas de Pepa, short word problems with one or two steps that tell the tale of the journey, and a storybook that fills up with it.
 - `journey/`: Pepa's journey / El viaje de Pepa, an adventure that takes turns between the games. `data.js` holds the islands, the parrots and the decorations, `texts.js` every word, and `journey.js` the rest. The stops of an expedition are the `STOPS` list in `journey.js`, and `OPEN_ISLANDS` in `data.js` says how many islands can be visited.
+- `family/`: Curry and Sara's family / La familia de Curry y Sara, where two budgies raise nine chicks. `art.js` holds every drawing, `texts.js` every word, and `family.js` the rest. The chapters of a chick's life are the `STEPS` list in `family.js`.
 - `shared/progress.js`: which multiplications the player knows and which must come back, shared by all the games.
 - `shared/round.js`: one round of questions, typed or tapped, for the result or for a missing number, with the warm-up, the pause and how speed is measured.
 - `shared/game.js`: the start and results screens of the games outside the journey.
@@ -39,6 +40,12 @@ A missing number leans on the same multiplication but is harder. A right answer 
 ## Word problems and what is already known
 
 Reading is part of the task, so word problems are never timed and a wrong first answer counts for nothing. The player then sees a drawing, picks the calculation that fits and works it out. Right at the first try counts as typed, right with help as recognised. Only a multiplication or division missed with the right calculation in view comes back for practice, and nothing earned is lost.
+
+## Curry and Sara's family
+
+Each chick carries five multiplications of its own, one of them from the table of 1, so nine chicks cover all 45. They are picked when the egg is laid: first the ones to repeat, then the easiest not yet typed from memory, plus one already mastered. What was learned in the other games counts, because a multiplication the player already recognises warms the egg twice as fast.
+
+A chick moves on when its five have been answered right in that chapter: recognised (egg), as a missing number (food), typed (feathers) and typed among those of its siblings (first flight). Progress is saved with every answer. Chicks never get sick, sad or hungry while the player is away. The facts about budgies are true ones.
 
 ## Adding a game
 
