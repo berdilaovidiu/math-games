@@ -111,7 +111,7 @@ window.Round = (() => {
     let pos = 0, phase = 'rest'; // rest · ask · fix: tap the glowing egg · idle: moving on
     let input = '', options = [], since = 0, moving = 0;
 
-    host.classList.add(kind); host.classList.remove(typing ? 'tap' : 'type');
+    host.classList.add(kind); host.classList.remove(typing ? 'tap' : 'type', 'stories');
     host.innerHTML = `
       <div class="play-main">
         <div class="slots" aria-hidden="true"></div>

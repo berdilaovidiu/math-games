@@ -1,7 +1,7 @@
 /*
  * Pepa's journey: 45 parrots are lost on nine islands and she brings them home.
  *
- * An expedition is six short stops of three branches of eight questions. It is not tied to a day:
+ * An expedition is six short stops of three branches of eight questions, or two of three stories. It is not tied to a day:
  * a player who stops anywhere, even in the middle of a stop, finds it waiting. When every parrot of an island
  * flies, its storm challenge opens; beating it brings them home and opens the next island.
  * Nothing is ever lost, and no speed is measured or shown here.
@@ -10,12 +10,12 @@
   const { $, T, icon, label, say, cheer, perch, feather, animate } = UI;
   const MP = MathProgress;
   const { ISLANDS, PARROTS, ITEMS, drawParrot, drawItem } = JourneyData;
-  const BRANCHES = 3, PER_BRANCH = 8;           // a longer or shorter expedition: change these
+  const BRANCHES = 3, PER_BRANCH = 8, STORIES_PER_BRANCH = 3;           // a longer or shorter expedition: change these
   const STORM = 10, STORM_PASS = 8;
   const STORM_GIFT = 25, TRIP_GIFT = 20;        // feathers
 
   /* The stops of an expedition, in order. Eggs, where the answer is recognised, take turns with typing,
-     where it has to be remembered. To add a game, teach Round a new kind and add a stop for it.
+     where it has to be remembered, and one stop is for word problems. To add a game, teach Round a new kind and add a stop for it.
        focus   which multiplications of the current island it is for
        hard    how many of the ones she misses it brings back
        then    what changes in the last branch, once she knows enough multiplications for it */
@@ -25,7 +25,7 @@
     { id: 'nest', kind: 'tap', focus: isNew, hard: 2 },
     { id: 'type', kind: 'type', focus: f => isKnown(f) && !ready(f), hard: 1 },
     { id: 'missing', kind: 'tap', missing: true, focus: isNew, hard: 2, then: { kind: 'type', focus: isKnown } },
-    { id: 'recall', kind: 'type', focus: f => isKnown(f) && !ready(f), hard: 2 },
+    { id: 'stories', kind: 'story', focus: f => isKnown(f) && !ready(f), branches: 2 },
     { id: 'tricky', kind: 'tap', focus: isNew, hard: 5 },
     { id: 'calm', kind: 'type', focus: f => isKnown(f) && !ready(f), hard: 2 } // or the storm, when it is open
   ];
@@ -201,23 +201,37 @@
     let stop = STOPS[trip.stop];
     const harder = !!stop.then && trip.branch === BRANCHES - 1 && Object.values(facts()).filter(isKnown).length >= PER_BRANCH;
     if (harder) stop = { ...stop, ...stop.then };
+    const branches = stop.branches || BRANCHES;
+    const words = () => {
+      const [name, how] = T().stops[stop.id];
+      return trip.branch ? { title: T().branch(Math.min(trip.branch + 1, branches), branches), text: harder ? T().branchHarder : T().branchText, go: T().carryOn }
+        : { title: name, text: how, go: T().fly };
+    };
+    // right: answers that were right in the end. missed: multiplications to look at again
+    const branchDone = ({ asked, right, news, missed }) => {
+      const y = trip.tally;
+      y.asked += asked; y.right += right; y.feathers += MP.feathers() - before;
+      y.news = [...new Set([...y.news, ...news])];
+      y.missed = [...new Set([...y.missed, ...missed])];
+      trip.branch++;
+      if (trip.branch < branches) { save(); fly(); return; }
+      land(stop.id);
+    };
     view = { id: 'play' }; document.body.classList.remove('stormy');
+    if (stop.kind === 'story') {
+      const island = current(), all = facts();
+      StoryRound.play($('play'), {
+        stories: Stories.choose(STORIES_PER_BRANCH, island ? island.keys.filter(k => stop.focus(all[k])) : []), onLeave: backToMap, ready: words,
+        onDone: ({ answers, news, missed }) => branchDone({ asked: answers.length, right: answers.filter(x => x.how !== 'shown').length, news, missed })
+      });
+      return;
+    }
     Round.play($('play'), {
-      kind: stop.kind, missing: stop.missing, facts: branchFacts(stop), timed: false, onLeave: backToMap,
-      ready: () => {
-        const [name, how] = T().stops[stop.id];
-        return trip.branch ? { title: T().branch(trip.branch + 1, BRANCHES), text: harder ? T().branchHarder : T().branchText, go: T().carryOn }
-          : { title: name, text: how, go: T().fly };
-      },
-      onDone: ({ answers, news }) => {
-        const y = trip.tally;
-        y.asked += answers.length; y.right += answers.filter(x => x.correct).length; y.feathers += MP.feathers() - before;
-        y.news = [...new Set([...y.news, ...news])];
-        y.missed = [...new Set([...y.missed, ...answers.filter(x => !x.correct).map(x => MP.factKey(x.a, x.b))])];
-        trip.branch++;
-        if (trip.branch < BRANCHES) { save(); fly(); return; }
-        land(stop.id);
-      }
+      kind: stop.kind, missing: stop.missing, facts: branchFacts(stop), timed: false, onLeave: backToMap, ready: words,
+      onDone: ({ answers, news }) => branchDone({
+        asked: answers.length, right: answers.filter(x => x.correct).length, news,
+        missed: answers.filter(x => !x.correct).map(x => MP.factKey(x.a, x.b))
+      })
     });
   }
   /* Ends a stop. The feathers of the last one include the gift for the whole expedition. */
@@ -262,7 +276,7 @@
       <div class="bar"><span class="purse">${t.rightCount(tally.right)}</span><span class="purse">${feather('#FF5FA2')}${t.earned(tally.feathers)}</span></div>
       ${flown.length && !won ? `<h2>${t.newParrots}</h2><div class="met">${flown.map(parrot).join('')}</div>` : ''}
       ${hatched.length ? `<h2>${t.newChicks}</h2><div class="met">${hatched.map(k => `<span>${icon('chick')}${label(k)}</span>`).join('')}</div>` : ''}
-      ${tally.missed.length ? `<h2>${t.lookAgain}</h2><div class="tricky">${sums(tally.missed)}</div>` : `<p class="best">${t.allRight}</p>`}
+      ${tally.missed.length ? `<h2>${t.lookAgain}</h2><div class="tricky">${sums(tally.missed)}</div>` : tally.right === tally.asked ? `<p class="best">${t.allRight}</p>` : ''}
       ${last ? `<div class="trip"><h2>${t.tripDone}</h2>${dots()}<p>${t.bonus(TRIP_GIFT)}</p>${button('cta', 'home', t.decorate)}${button('ghost', 'map', t.map)}</div>`
         : `<div class="actions">${trip ? dots() + button('cta', 'fly', t.nextStop) : button('cta', 'map', t.map)}${trip ? button('ghost', 'map', t.map) : ''}</div>`}`;
     say($('landing'), last ? t.tripDone : won ? t.allHome : '', 0);

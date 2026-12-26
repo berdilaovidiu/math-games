@@ -13,7 +13,7 @@ UI.addTexts({
     tripDone: 'Expedition complete!', tripDoneText: 'Pepa is resting. A new expedition is ready whenever you are.', decorate: "Decorate Pepa's home", another: 'One more expedition',
     stops: {
       nest: ['Egg bay', 'Tap the right egg.'], type: ['Echo cliff', 'Type the answer.'], missing: ['Lost number lagoon', 'A number is missing. Which egg is hiding it?'],
-      tricky: ['Old friends cove', 'Eggs with the ones that need another visit.'], recall: ['Whispering woods', 'Type the answers you know by heart.'],
+      tricky: ['Old friends cove', 'Eggs with the ones that need another visit.'], stories: ['Whispering woods', 'The trees tell little stories. Read them slowly and type the answer.'],
       calm: ['The flight home', 'A last mixed flight before the rest.'], storm: ['The storm', 'Ten questions. Get eight right and the parrots fly home.']
     },
     branch: (i, n) => `Branch ${i} of ${n}`, branchText: 'Stretch your wings. Go on when you like.', branchHarder: 'This time, type the missing number. No rush.', fly: "Let's fly!",
@@ -45,7 +45,7 @@ UI.addTexts({
     tripDone: '¡Expedición completa!', tripDoneText: 'Pepa está descansando. Hay otra expedición lista para cuando quieras.', decorate: 'Decorar la casa de Pepa', another: 'Otra expedición más',
     stops: {
       nest: ['Bahía de los huevos', 'Toca el huevo correcto.'], type: ['Acantilado del eco', 'Escribe la respuesta.'], missing: ['Laguna del número perdido', 'Falta un número. ¿Qué huevo lo esconde?'],
-      tricky: ['Cala de los viejos amigos', 'Huevos con las que necesitan otra visita.'], recall: ['Bosque de los susurros', 'Escribe las que te sabes de memoria.'],
+      tricky: ['Cala de los viejos amigos', 'Huevos con las que necesitan otra visita.'], stories: ['Bosque de los susurros', 'Los árboles cuentan historias. Léelas con calma y escribe la respuesta.'],
       calm: ['El vuelo a casa', 'Un último vuelo variado antes de descansar.'], storm: ['La tormenta', 'Diez preguntas. Con ocho aciertos, los loros vuelan a casa.']
     },
     branch: (i, n) => `Rama ${i} de ${n}`, branchText: 'Estira las alas. Sigue cuando quieras.', branchHarder: 'Esta vez, escribe el número que falta. Sin prisa.', fly: '¡A volar!',
