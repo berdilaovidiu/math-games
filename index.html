@@ -186,8 +186,10 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
   const LANG_KEY = 'parrot-times-lang'; // shared with the games, so the language choice follows the player
   const $ = id => document.getElementById(id);
   let lang;
-  try { lang = localStorage.getItem(LANG_KEY); } catch (e) {}
-  if (!TEXT[lang]) lang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+  function readLang() {
+    try { lang = localStorage.getItem(LANG_KEY); } catch (e) {}
+    if (!TEXT[lang]) lang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+  }
 
   function render() {
     const t = TEXT[lang];
@@ -208,7 +210,9 @@ h1{font-family:"Sniglet",cursive;font-weight:800;font-size:clamp(2.6rem,11vw,3.8
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     render();
   }));
-  render();
+  readLang(); render();
+  // a page restored by the Back button would still be in the old language
+  window.addEventListener('pageshow', e => { if (e.persisted) { readLang(); render(); } });
 })();
 </script>
 </body>

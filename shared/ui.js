@@ -27,8 +27,8 @@ window.UI = (() => {
   const onLang = fn => listeners.push(fn);
 
   addTexts({
-    en: { soundOn: 'Sound on', soundOff: 'Sound off' },
-    es: { soundOn: 'Sonido activado', soundOff: 'Sonido desactivado' }
+    en: { soundOn: 'Sound on', soundOff: 'Sound off', games: 'Games', allGames: 'All the games' },
+    es: { soundOn: 'Sonido activado', soundOff: 'Sonido desactivado', games: 'Juegos', allGames: 'Todos los juegos' }
   });
 
   /* ---------- sound ---------- */
@@ -61,6 +61,7 @@ window.UI = (() => {
   const perch = (cls = '') => `<div class="perch">${PARROT(cls)}<div class="branch"></div><div class="bubble" role="status" aria-live="polite"></div></div>`;
 
   function show(id) {
+    if (start && !start.ids.includes(id) && !inside()) history.pushState({ inside: true }, '');
     $('fx').textContent = '';
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
     document.querySelector('.app').classList.toggle('wide', $(id).classList.contains('type'));
@@ -91,11 +92,49 @@ window.UI = (() => {
     }
   }
 
+  /* ---------- moving around ----------
+     A game is two steps deep for the Back button: its start screen, and whatever is opened from there (a round,
+     the results, an island...). So Back in the middle of a game goes to its start, and Back from there leaves it. */
+  let start = null, returning = false;
+  const inside = () => !!(history.state && history.state.inside);
+  /* Call it once the first screen shows. ids: the start screens. open: shows the right one, and drops any round being played. */
+  function startScreen(ids, open) {
+    start = { ids, open };
+    if (inside()) stepBack(); // reloaded in the middle of something, which cannot be picked up again
+  }
+  function stepBack() { if (returning) return; returning = true; history.back(); }
+  /* What every "back to the start" button does. */
+  function toStart() { if (inside()) stepBack(); else start.open(); }
+  window.addEventListener('popstate', () => {
+    returning = false;
+    if (!start) return;
+    if (inside()) { stepBack(); return; } // Forward, into a round that is over
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    start.open();
+  });
+
+  const HOME = new URL('../', location.href).href;
+  const cameFrom = document.referrer.split(/[?#]/)[0];
+  /* Returns to the page before this game instead of opening it again, so Back does not lead into old games.
+     If there is no such page (the game was opened in a new tab), it opens `url`. */
+  function leaveTo(url) {
+    const late = setTimeout(() => { location.href = url; }, 500);
+    window.addEventListener('pagehide', () => clearTimeout(late), { once: true });
+    history.go(inside() ? -2 : -1);
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-home]');
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (cameFrom !== HOME && cameFrom !== HOME + 'index.html') return;
+    e.preventDefault(); leaveTo(a.href);
+  });
+
   /* Puts the page together: the top bar, then the given screens. Call applyLang() once they are wired. */
   function build(screens) {
     document.body.insertAdjacentHTML('beforeend', `
       <div class="app">
         <div class="top">
+          <a class="tohome" href="../index.html" data-home data-ta="allGames"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg><span data-t="games"></span></a>
           <span class="brand" data-t="title"></span>
           <div class="tools">
             <div class="lang" role="group" aria-label="Language / Idioma"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
@@ -114,5 +153,5 @@ window.UI = (() => {
     $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? '🔇' : '🔊'; $('muteBtn').setAttribute('aria-label', muted ? T().soundOff : T().soundOn); };
   }
 
-  return { $, COLORS, T, addTexts, onLang, applyLang, wake, sfx, fmt, label, icon, feather, perch, show, showing, animate, say, cheer, featherShower, build };
+  return { $, COLORS, T, addTexts, onLang, applyLang, wake, sfx, fmt, label, icon, feather, perch, show, showing, animate, say, cheer, featherShower, build, startScreen, toStart, leaveTo, HOME, cameFrom };
 })();

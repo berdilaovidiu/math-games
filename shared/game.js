@@ -9,7 +9,7 @@ window.QuickGame = (() => {
 
   UI.addTexts({
     en: {
-      start: 'Play', harder: 'Harder: type the number', nowType: 'Now try typing them', nowTap: 'Play with the eggs', news: { type: 'New parrots flying', tap: 'New chicks' }, allGames: 'All the games', seeProgress: 'See my progress', collection: 'My parrots', journey: "Pepa's journey", back: 'Back to start', again: 'Play again',
+      start: 'Play', harder: 'Harder: type the number', nowType: 'Now try typing them', nowTap: 'Play with the eggs', news: { type: 'New parrots flying', tap: 'New chicks' }, seeProgress: 'See my progress', collection: 'My parrots', journey: "Pepa's journey", back: 'Back to start', again: 'Play again',
       correct: 'correct', pace: 'usual speed', fastest: 'fastest', paceNote: "The warm-up and the odd slow answer don't count.",
       yourAnswers: 'Your answers', roundsSoFar: 'Rounds so far', legendCorrect: 'Correct answers', legendPace: 'Seconds per answer', toPractise: 'Coming back soon',
       reset: 'Clear all progress',
@@ -26,7 +26,7 @@ window.QuickGame = (() => {
       confirmReset: 'Clear the rounds of every game, all your parrots and Pepa\'s journey with its decorations?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
     },
     es: {
-      start: 'Jugar', harder: 'Más difícil: escribe el número', nowType: 'Ahora prueba a escribirlos', nowTap: 'Jugar con los huevos', news: { type: 'Loros nuevos volando', tap: 'Pollitos nuevos' }, allGames: 'Todos los juegos', seeProgress: 'Ver mi progreso', collection: 'Mis loros', journey: 'El viaje de Pepa', back: 'Volver al inicio', again: 'Jugar otra vez',
+      start: 'Jugar', harder: 'Más difícil: escribe el número', nowType: 'Ahora prueba a escribirlos', nowTap: 'Jugar con los huevos', news: { type: 'Loros nuevos volando', tap: 'Pollitos nuevos' }, seeProgress: 'Ver mi progreso', collection: 'Mis loros', journey: 'El viaje de Pepa', back: 'Volver al inicio', again: 'Jugar otra vez',
       correct: 'aciertos', pace: 'velocidad habitual', fastest: 'la más rápida', paceNote: 'El calentamiento y alguna respuesta lenta no cuentan.',
       yourAnswers: 'Tus respuestas', roundsSoFar: 'Tus rondas', legendCorrect: 'Aciertos', legendPace: 'Segundos por respuesta', toPractise: 'Volverán pronto',
       reset: 'Borrar todo el progreso',
@@ -57,7 +57,7 @@ window.QuickGame = (() => {
         <a class="ghost" href="../journey/index.html" data-t="journey"></a>
         <a class="ghost" href="../journey/index.html#parrots" data-t="collection"></a>
         <button class="ghost" id="historyBtn" data-t="seeProgress" hidden></button>
-        <a class="ghost" href="../index.html" data-t="allGames"></a>
+        <a class="ghost" href="../index.html" data-home data-t="allGames"></a>
       </div>
     </section>
     <section class="screen" id="play"></section>
@@ -118,12 +118,12 @@ window.QuickGame = (() => {
       $('harderBtn').hidden = !missing;
       paintDare('dareBtn', missing ? null : best); // with two ways to play, the challenge waits in the results
     }
-    function goHome() { paintHome(); UI.show('home'); setTimeout(() => cheer($('home'), false), 100); }
+    function goHome() { Round.stop(); paintHome(); UI.show('home'); setTimeout(() => cheer($('home'), false), 100); }
 
     /* ---------- a round ---------- */
     function newRound(kind, dare) {
       const facts = missing ? MP.pickMissing(ROUND) : MP.pick(ROUND, fresh);
-      Round.play($('play'), { kind, missing, facts, onLeave: goHome, onDone: result => finish(kind, result, dare) });
+      Round.play($('play'), { kind, missing, facts, onLeave: UI.toStart, onDone: result => finish(kind, result, dare) });
     }
     function finish(kind, { answers, score, news }, dare) {
       const past = ofKind(kind), prev = past[past.length - 1], before = Round.best(past);
@@ -187,14 +187,15 @@ window.QuickGame = (() => {
     $('switchBtn').onclick = () => newRound(shown() === 'tap' ? 'type' : 'tap');
     $('dareBtn').onclick = () => newRound(firstKind, true);
     $('dareAgainBtn').onclick = () => newRound(shown(), true);
-    $('homeBtn').onclick = goHome;
+    $('homeBtn').onclick = UI.toStart;
     $('historyBtn').onclick = () => { view = { s: last(), news: [], best: '' }; UI.show('results'); paintResults(); lightStars(0); };
     $('resetBtn').onclick = () => $('resetAsk').showModal();
     $('resetNo').onclick = () => $('resetAsk').close();
-    $('resetYes').onclick = () => { $('resetAsk').close(); sessions = []; MP.clearAll(); goHome(); };
+    $('resetYes').onclick = () => { $('resetAsk').close(); sessions = []; MP.clearAll(); UI.toStart(); };
 
     UI.onLang(() => { paintHome(); if (UI.showing('results')) paintResults(); });
     UI.applyLang();
+    UI.startScreen(['home'], goHome);
     setTimeout(() => { if (UI.showing('home')) { cheer($('home'), false); say($('home'), T().hello, 2200); } }, 400);
   }
 

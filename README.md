@@ -16,6 +16,12 @@ Small math games for children, in Spanish and English. They run in the browser w
 - `shared/round-chart.js`: the chart of past rounds.
 - `shared/ui.js`, `shared/style.css`, `shared/shapes.js`: language, sound, look and drawings.
 
+## Moving around
+
+- Every game has a button at the top left that goes to the list of games, on every screen.
+- The Back button goes from a round, the results or an island to the start of the game, and from there out of it. `UI.startScreen()` in `shared/ui.js` sets this up, and every "back to the start" button calls `UI.toStart()`.
+- Links to the list of games have `data-home`, so they return to it instead of piling up copies in the browser history.
+
 ## Keeping it calm
 
 - No clock is shown while playing, and nothing starts before the player taps.

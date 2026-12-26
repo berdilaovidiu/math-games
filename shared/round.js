@@ -298,7 +298,7 @@ window.Round = (() => {
       pad.oncontextmenu = e => e.preventDefault();
     } else el('.eggs').onclick = e => { const egg = e.target.closest('.egg'); if (egg) tap(egg); };
 
-    live = { pause, paintWords, type: typing ? k => { if (phase === 'ask') { flash(el(`[data-k="${k}"]`)); press(k); return true; } } : null };
+    live = { pause, paintWords, stop: () => clearTimeout(moving), type: typing ? k => { if (phase === 'ask') { flash(el(`[data-k="${k}"]`)); press(k); return true; } } : null };
     UI.show(host.id); paintSlots(); takeRest('start');
   }
 
@@ -312,5 +312,8 @@ window.Round = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden && live) live.pause(); });
   UI.onLang(() => { if (live) live.paintWords(); });
 
-  return { play, isRight, speed, fastest, best, counts };
+  /* Drops the round being played, if any. Every answer given is already recorded. */
+  function stop() { if (live) live.stop(); live = null; }
+
+  return { play, stop, isRight, speed, fastest, best, counts };
 })();
