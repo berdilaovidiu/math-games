@@ -240,7 +240,8 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
       <button class="cta" id="startBtn" data-t="start">Start round</button>
       <div class="lastline" id="lastLine"></div>
       <button class="ghost" id="historyBtn" data-t="seeProgress" hidden>See my progress</button>
-      <a class="ghost" href="../" data-t="allGames">All the games</a>
+      <a class="ghost" href="../pepas-nest/index.html#collection" data-t="collection">My parrot collection</a>
+      <a class="ghost" href="../index.html" data-t="allGames">All the games</a>
     </div>
   </section>
 
@@ -275,6 +276,7 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
       <div class="stat"><b id="resFast">0.0s</b><small data-t="fastest">fastest</small></div>
     </div>
     <div class="compare" id="compare"></div>
+    <div class="compare" id="flying"></div>
 
     <h2 data-t="yourAnswers">Your answers</h2>
     <ul class="review" id="review"></ul>
@@ -295,7 +297,7 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
   </section>
 </div>
 <dialog class="ask" id="resetAsk" aria-labelledby="resetAskText">
-  <p id="resetAskText" data-t="confirmReset">Clear every saved round and start fresh?</p>
+  <p id="resetAskText" data-t="confirmReset">Clear the saved rounds of both games and all your chicks and parrots?</p>
   <div class="actions">
     <button class="cta" id="resetNo" data-t="noReset">No, keep it</button>
     <button class="ghost" id="resetYes" data-t="yesReset">Yes, clear it</button>
@@ -303,6 +305,8 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
 </dialog>
 <div class="fx" id="fx" aria-hidden="true"></div>
 
+<script src="../shared/progress.js"></script>
+<script src="../shared/round-chart.js"></script>
 <script>
 (() => {
   const ROUND = 10, LS_KEY = 'parrot-times-v1', LANG_KEY = 'parrot-times-lang';
@@ -310,7 +314,7 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
     en: {
       brand: 'Parrot Times', title: 'Times tables', parrotAlt: 'A pink parrot',
       intro: "10 questions from 1 × 1 up to 9 × 9. Answer as fast as you can, and you'll see how you did at the end.",
-      start: 'Start round', allGames: 'All the games', seeProgress: 'See my progress', roundProgress: 'Round progress', yourAnswer: 'Your answer',
+      start: 'Start round', collection: 'My parrot collection', allGames: 'All the games', seeProgress: 'See my progress', roundProgress: 'Round progress', yourAnswer: 'Your answer',
       correct: 'correct', avgTime: 'average time', fastest: 'fastest', yourAnswers: 'Your answers', roundsSoFar: 'Rounds so far',
       legendCorrect: 'Correct answers', legendAvg: 'Average seconds', toPractise: 'Facts to practise',
       again: 'Play again', back: 'Back to start', reset: 'Clear all progress',
@@ -325,13 +329,14 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
       faster: t => `${t} faster`, slower: t => `${t} slower`, sameSpeed: 'same speed',
       compare: (a, b) => `Compared with last round: ${a}, ${b} per answer.`,
       played: n => `${n} round${n > 1 ? 's' : ''} played so far.`, lookFar: 'Look how far you flew!',
+      flying: (n, list) => `${n === 1 ? 'A new parrot is' : n + ' new parrots are'} flying in your collection: ${list}`,
       itIs: v => `it's ${v}`, nothingTricky: 'Nothing tricky yet. Keep flying!',
-      chartAlt: 'Correct answers and average time for recent rounds', confirmReset: 'Clear every saved round and start fresh?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
+      chartAlt: 'Correct answers and average time for recent rounds', confirmReset: 'Clear the saved rounds of both games and all your chicks and parrots?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
     },
     es: {
       brand: 'Tablas con Pepa', title: 'Tablas de multiplicar', parrotAlt: 'Un loro rosa',
       intro: '10 preguntas, de 1 × 1 a 9 × 9. Responde lo más rápido que puedas y al final verás cómo te ha ido.',
-      start: 'Empezar ronda', allGames: 'Todos los juegos', seeProgress: 'Ver mi progreso', roundProgress: 'Progreso de la ronda', yourAnswer: 'Tu respuesta',
+      start: 'Empezar ronda', collection: 'Mi colección de loros', allGames: 'Todos los juegos', seeProgress: 'Ver mi progreso', roundProgress: 'Progreso de la ronda', yourAnswer: 'Tu respuesta',
       correct: 'aciertos', avgTime: 'tiempo medio', fastest: 'la más rápida', yourAnswers: 'Tus respuestas', roundsSoFar: 'Tus rondas',
       legendCorrect: 'Aciertos', legendAvg: 'Segundos de media', toPractise: 'Para practicar',
       again: 'Jugar otra vez', back: 'Volver al inicio', reset: 'Borrar todo el progreso',
@@ -346,8 +351,9 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
       faster: t => `${t} más rápido`, slower: t => `${t} más lento`, sameSpeed: 'la misma velocidad',
       compare: (a, b) => `Comparado con la ronda anterior: ${a}, ${b} por respuesta.`,
       played: n => `Llevas ${n} ronda${n > 1 ? 's' : ''} jugada${n > 1 ? 's' : ''}.`, lookFar: '¡Mira cuánto has volado!',
+      flying: (n, list) => `${n === 1 ? 'Un loro nuevo vuela' : n + ' loros nuevos vuelan'} en tu colección: ${list}`,
       itIs: v => `es ${v}`, nothingTricky: 'Nada difícil todavía. ¡Sigue volando!',
-      chartAlt: 'Aciertos y tiempo medio de las últimas rondas', confirmReset: '¿Borrar todas las rondas guardadas y empezar de cero?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
+      chartAlt: 'Aciertos y tiempo medio de las últimas rondas', confirmReset: '¿Borrar las rondas guardadas de los dos juegos y todos tus pollitos y loros?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
     }
   };
   let lang;
@@ -423,13 +429,6 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
   /* ---------- game ---------- */
   let qs = [], idx = 0, input = '', qStart = 0, answers = [], timerRaf = 0, locked = false;
 
-  function makeRound() {
-    const pool = [];
-    for (let a = 1; a <= 9; a++) for (let b = 1; b <= 9; b++) pool.push([a, b]);
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    return pool.slice(0, ROUND);
-  }
-
   function buildPad() {
     const keys = ['1','2','3','4','5','6','7','8','9','del','0','go'];
     $('pad').innerHTML = keys.map(k => {
@@ -481,7 +480,7 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
 
   function startRound() {
     ac(); sfx.start();
-    qs = makeRound(); idx = 0; answers = [];
+    qs = MathProgress.pick(ROUND); idx = 0; answers = [];
     buildPad(); show('play');
     say('playBubble', T().letsFly, 1000);
     nextQuestion();
@@ -527,8 +526,8 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
       const f = store.facts[k] || { n: 0, ok: 0, ms: 0 };
       f.n++; if (x.correct) f.ok++; f.ms += x.ms; store.facts[k] = f;
     });
-    renderResults(score, avgMs, fastMs, prev);
     save();
+    renderResults(score, avgMs, fastMs, prev, MathProgress.importTyped(store.sessions));
   }
 
   /* ---------- results ---------- */
@@ -539,8 +538,8 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
   }
   // what the results screen shows, so it can be re-drawn when the language changes
   let resView = null;
-  function renderResults(score, avgMs, fastMs, prev) {
-    resView = { mode: 'round', score, avgMs, fastMs, prev };
+  function renderResults(score, avgMs, fastMs, prev, flying) {
+    resView = { mode: 'round', score, avgMs, fastMs, prev, flying };
     show('results'); sfx.finish(); featherShower(score >= 8 ? 50 : 24);
     const p = $('resParrot'); animate(p, 'flap'); setTimeout(() => animate(p, 'hop'), 200);
     const n = starCount(score, avgMs);
@@ -567,6 +566,7 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
       say('resBubble', t.lookFar, 0);
       $('compare').textContent = t.played(store.sessions.length);
     }
+    $('flying').textContent = v.flying && v.flying.length ? t.flying(v.flying.length, v.flying.map(k => k.replace('x', ' × ')).join(', ')) : '';
     $('review').innerHTML = answers.map(x => `
       <li class="${x.correct ? '' : 'miss'}">
         <span><span class="eq">${x.a} × ${x.b} = ${x.given}</span>${x.correct ? '' : `<span class="fix">${t.itIs(x.a * x.b)}</span>`}</span>
@@ -576,31 +576,15 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
   }
 
   function renderHistory() {
-    const ss = store.sessions.slice(-12);
-    const W = 340, H = 170, padL = 22, padR = 26, padB = 22, padT = 10;
-    const bw = (W - padL - padR) / Math.max(ss.length, 1);
-    const maxT = Math.max(6, ...ss.map(s => s.avgMs / 1000));
-    const yS = v => padT + (H - padT - padB) * (1 - v / 10);
-    const yT = v => padT + (H - padT - padB) * (1 - v / maxT);
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T().chartAlt}">`;
-    [0, 5, 10].forEach(v => { svg += `<line x1="${padL}" x2="${W - padR}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${padL - 6}" y="${yS(v) + 4}" font-size="10" text-anchor="end" fill="var(--ink-soft)" font-family="Nunito">${v}</text>`; });
-    svg += `<text x="${W - padR + 6}" y="${yT(maxT) + 4}" font-size="10" fill="#E58E14" font-family="Nunito">${maxT.toFixed(0)}s</text><text x="${W - padR + 6}" y="${yT(0) + 4}" font-size="10" fill="#E58E14" font-family="Nunito">0s</text>`;
-    ss.forEach((s, i) => {
-      const x = padL + i * bw + bw * .18, w = bw * .64;
-      svg += `<rect x="${x}" y="${yS(s.score)}" width="${w}" height="${yS(0) - yS(s.score)}" rx="5" fill="var(--orchid)" opacity="${i === ss.length - 1 ? 1 : .55}"/>`;
-      svg += `<text x="${x + w / 2}" y="${H - 6}" font-size="10" text-anchor="middle" fill="var(--ink-soft)" font-family="Nunito">${store.sessions.length - ss.length + i + 1}</text>`;
-    });
-    const pts = ss.map((s, i) => `${padL + i * bw + bw / 2},${yT(s.avgMs / 1000)}`).join(' ');
-    svg += `<polyline points="${pts}" fill="none" stroke="#FFB627" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
-    ss.forEach((s, i) => { svg += `<circle cx="${padL + i * bw + bw / 2}" cy="${yT(s.avgMs / 1000)}" r="4" fill="#FFB627" stroke="var(--card)" stroke-width="2"/>`; });
-    svg += `</svg>`;
-    $('chart').innerHTML = svg;
+    $('chart').innerHTML = roundChart(store.sessions, T().chartAlt);
 
-    // trickiest facts: lowest accuracy, then slowest
+    // facts missed lately in any game, then the trickiest here: lowest accuracy, then slowest
+    const due = MathProgress.dueKeys();
     const facts = Object.entries(store.facts).map(([k, f]) => ({ k, acc: f.ok / f.n, avg: f.ms / f.n, n: f.n }));
-    const tricky = facts.filter(f => f.acc < 1 || f.avg > 5000).sort((a, b) => a.acc - b.acc || b.avg - a.avg).slice(0, 6);
+    const slow = facts.filter(f => f.acc < 1 || f.avg > 5000).sort((a, b) => a.acc - b.acc || b.avg - a.avg).map(f => f.k);
+    const tricky = [...new Set([...due, ...slow])].slice(0, 6);
     $('tricky').innerHTML = tricky.length
-      ? tricky.map(f => { const [a, b] = f.k.split('x'); return `<span class="chip">${a} × ${b} = ${a * b}</span>`; }).join('')
+      ? tricky.map(k => { const [a, b] = MathProgress.parse(k); return `<span class="chip">${a} × ${b} = ${a * b}</span>`; }).join('')
       : `<span class="muted">${T().nothingTricky}</span>`;
   }
 
@@ -650,7 +634,7 @@ h2{font-family:"Sniglet",cursive;font-size:1.3rem;margin:18px 0 8px;color:var(--
   $('resetYes').onclick = () => {
     $('resetAsk').close();
     store = { sessions: [], facts: {} };
-    save(); renderHome(); show('home');
+    MathProgress.clearAll(); renderHome(); show('home');
   };
 
   applyLang();
