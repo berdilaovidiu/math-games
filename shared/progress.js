@@ -42,28 +42,31 @@ window.MathProgress = (() => {
     return { key, stage: f.stage, due: f.due, isNew };
   }
 
-  /* Records one tapped answer. Returns { key, stage, due, isNew }. */
-  function recordTap(a, b, right) {
+  /* Records one answer as soon as it is given. Returns { key, stage, due, isNew }. */
+  function record(a, b, typed, right) {
     load();
-    const result = apply(a, b, false, right);
+    const result = apply(a, b, typed, right);
     write(KEY, state);
     return result;
   }
 
-  /* Adds the Parrot Times rounds not counted yet, including those played before this file existed.
-     Returns the keys of the facts that became parrots. */
+  /* Tells that the answers of the Parrot Times round saved with this date went through record(). */
+  function roundRecorded(date) {
+    load();
+    state.typedUpTo = date;
+    write(KEY, state);
+  }
+
+  /* Adds the Parrot Times rounds saved by older versions, which did not record each answer. */
   function importTyped(sessions) {
     load();
-    const flying = [];
     (sessions || []).filter(s => s.date > state.typedUpTo).forEach(s => {
       s.items.forEach(([a, b, given]) => {
-        const r = apply(a, b, true, given === a * b);
-        if (r.isNew) flying.push(r.key);
+        apply(a, b, true, given === a * b);
       });
       state.typedUpTo = s.date;
     });
     write(KEY, state);
-    return flying;
   }
 
   function shuffle(list) {
@@ -105,5 +108,5 @@ window.MathProgress = (() => {
   // a page restored by the Back button would still hold the old numbers
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-  return { TAPPED_KEY, EGG, CHICK, PARROT, factKey, parse, recordTap, importTyped, dueKeys, pick, collection, clearAll, shuffle };
+  return { TYPED_KEY, TAPPED_KEY, EGG, CHICK, PARROT, factKey, parse, record, roundRecorded, dueKeys, pick, collection, clearAll, shuffle };
 })();
