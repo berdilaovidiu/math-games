@@ -66,6 +66,9 @@ window.Round = (() => {
     return [...less.slice(0, below), ...more, ...less.slice(below)].slice(0, 3);
   }
 
+  // for a missing number: three of its five closest neighbours
+  const wrongFactors = right => MP.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(v => v !== right).sort((x, y) => Math.abs(x - right) - Math.abs(y - right)).slice(0, 5)).slice(0, 3);
+
   const NEST = `<div class="nest">
       <svg class="rim" viewBox="0 0 400 100" aria-hidden="true"><ellipse cx="200" cy="30" rx="196" ry="20" fill="#5A3520"/></svg>
       <div class="eggs"></div>
@@ -91,9 +94,12 @@ window.Round = (() => {
   /* Plays one round in the screen `host` and shows it.
        kind     'type' or 'tap'
        facts    [[a, b], ...]
+       missing  true to ask for the second number (6 × ? = 42) instead of the result
+       ready    () => ({ title, text, go }), the words of the first card, when not the usual ones
+       timed    false when nobody will see speeds, so no question is called a warm-up
        onDone   ({ answers, score, news }) answers in the order given, news = facts that reached a new stage
        onLeave  the player chose to stop; every answer given so far is already recorded */
-  function play(host, { kind, facts, onDone, onLeave }) {
+  function play(host, { kind, facts, missing = false, ready, timed: showWarmUp = true, onDone, onLeave }) {
     const typing = kind === 'type', total = facts.length;
     // A missed egg goes back into the queue with tries + 1. held: hidden by a pause, so not timed.
     // extra: stands in when the last question is paused; it does not count in the score.
@@ -113,6 +119,7 @@ window.Round = (() => {
       </div>
       ${typing ? `<div class="pad">${KEYS.map(k => `<button class="key ${k.length > 1 ? k : ''}" data-k="${k}">${k === 'del' ? '⌫' : k === 'go' ? '✓' : k}</button>`).join('')}</div>` : ''}
       <div class="rest"><h2></h2><p></p><button class="cta"></button><button class="ghost"></button></div>`;
+    const target = q => missing ? q.b : q.a * q.b;
     const el = sel => host.querySelector(sel);
     const rest = el('.rest'), pauseBtn = el('.pause');
     const now = () => queue[pos];
@@ -125,8 +132,9 @@ window.Round = (() => {
     }
     function paintQuestion(solved) {
       const { a, b } = now(), q = el('.question');
-      q.innerHTML = `${a} <span class="x">×</span> ${b}` + (solved ? ` = <span class="ans">${a * b}</span>` : '');
-      q.setAttribute('aria-label', T().times(a, b) + (solved ? ` = ${a * b}` : ''));
+      const hit = v => `<span class="ans">${v}</span>`;
+      q.innerHTML = `${a} <span class="x">×</span> ` + (missing ? `${solved ? hit(b) : '<span class="gap">?</span>'} = ${a * b}` : b + (solved ? ` = ${hit(a * b)}` : ''));
+      q.setAttribute('aria-label', T().times(a, missing && !solved ? '?' : b) + (missing || solved ? ` = ${a * b}` : ''));
     }
     function paintAnswer() {
       el('.answer').textContent = input || '?';
@@ -134,20 +142,21 @@ window.Round = (() => {
       el('.go').disabled = !input;
     }
     function paintWords() {
-      const t = T(), q = now(), fresh = !answers.length;
+      const t = T(), q = now(), fresh = showWarmUp && !answers.length;
       el('.qcount').textContent = phase === 'rest' || !q ? '' : q.extra ? t.extra : q.tries ? t.retry : fresh ? t.warmUp : t.question(answers.length + (phase === 'ask' ? 1 : 0), total);
       pauseBtn.textContent = t.pause;
       const started = rest.dataset.why === 'pause';
-      el('.rest h2').textContent = started ? t.pausedTitle : t.readyTitle;
-      el('.rest p').textContent = started ? t.pausedText : t.readyText;
-      el('.rest .cta').textContent = started ? t.resume : t.go;
+      const words = started ? { title: t.pausedTitle, text: t.pausedText, go: t.resume } : { title: t.readyTitle, text: t.readyText, go: t.go, ...(ready && ready()) };
+      el('.rest h2').textContent = words.title;
+      el('.rest p').textContent = words.text;
+      el('.rest .cta').textContent = words.go;
       el('.rest .ghost').textContent = t.leave;
       if (typing) {
         el('.answer').setAttribute('aria-label', t.yourAnswer);
         el('.del').setAttribute('aria-label', t.del); el('.go').setAttribute('aria-label', t.submit);
       }
       if (phase === 'ask' || phase === 'fix') paintQuestion(phase === 'fix');
-      if (phase === 'fix') say(host, t.fix(q.a * q.b), 0);
+      if (phase === 'fix') say(host, t.fix(target(q)), 0);
     }
 
     /* ---------- resting ---------- */
@@ -192,16 +201,16 @@ window.Round = (() => {
       const { a, b } = now();
       paintSlots(); paintWords(); animate(el('.question'), 'in');
       if (typing) { input = ''; paintAnswer(); } else {
-        options = MP.shuffle([a * b, ...wrongAnswers(a, b)]);
+        options = MP.shuffle([target(now()), ...(missing ? wrongFactors(b) : wrongAnswers(a, b))]);
         el('.eggs').innerHTML = options.map((v, i) => `<button class="egg" data-i="${i}" aria-label="${v}">${EGG(v)}</button>`).join('');
       }
       since = performance.now();
     }
     // keeps the answer and returns what it did to the fact
     function record(given) {
-      const q = now(), correct = given === q.a * q.b;
+      const q = now(), correct = given === target(q);
       const ms = q.held || q.extra || !answers.length ? null : Math.round(performance.now() - since);
-      const fact = MP.record(q.a, q.b, typing, correct);
+      const fact = MP.record(q.a, q.b, typing && !missing, correct);
       if (fact.isNew) news.push(fact.key);
       if (!q.extra) {
         q.slot ??= answers.length;
@@ -237,7 +246,7 @@ window.Round = (() => {
     }
 
     function tap(egg) {
-      const q = now(), given = options[egg.dataset.i], right = q && q.a * q.b;
+      const q = now(), given = options[egg.dataset.i], right = q && target(q);
       if (phase === 'fix' && given === right) { hatch(egg, 'crack'); return; }
       if (phase !== 'ask') return;
       const { correct, fact } = record(given);

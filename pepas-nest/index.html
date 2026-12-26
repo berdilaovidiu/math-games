@@ -19,69 +19,19 @@
 <script src="../shared/round.js"></script>
 <script src="../shared/game.js"></script>
 <script>
-(() => {
-  const { $, T, COLORS, icon, label } = UI;
-  const MP = MathProgress;
-  const game = QuickGame.start({
-    kind: 'tap', storeKey: MP.TAPPED_KEY, fresh: 4, newsIcon: 'chick',
-    links: '<button class="ghost" id="collectionBtn" data-t="collection"></button>',
-    screens: `<section class="screen" id="collection">
-      <div class="res-title" data-t="collection"></div>
-      <div class="counts" id="counts"></div>
-      <p class="peek" id="peek" role="status" aria-live="polite"></p>
-      <ul class="flock" id="flock"></ul>
-      <div class="actions">
-        <button class="cta" id="colPlayBtn" data-t="start"></button>
-        <a class="ghost" href="../parrot-times/index.html" data-t="goType"></a>
-        <button class="ghost" id="colHomeBtn" data-t="back"></button>
-      </div>
-    </section>`,
-    texts: {
-      en: {
-        title: "Pepa's Nest", heading: "Pepa's Nest", hello: 'Who will hatch today?', news: 'New chicks',
-        intro: 'Tap the egg with the right answer and a chick hatches. Missed ones come back until you know them.',
-        goType: 'Make them fly in Parrot Times',
-        eggs: ['egg', 'eggs'], chicks: ['chick', 'chicks'], parrots: ['parrot', 'parrots'],
-        peek: 'Tap one to see its answer. A dashed frame means it is coming back.',
-        stage: ['egg', 'chick', 'flying parrot'], due: 'coming back'
-      },
-      es: {
-        title: 'El nido de Pepa', heading: 'El nido de Pepa', hello: '¿Quién nacerá hoy?', news: 'Pollitos nuevos',
-        intro: 'Toca el huevo con la respuesta correcta y nacerá un pollito. Las que falles volverán hasta que te las sepas.',
-        goType: 'Hazlos volar en Tablas con Pepa',
-        eggs: ['huevo', 'huevos'], chicks: ['pollito', 'pollitos'], parrots: ['loro', 'loros'],
-        peek: 'Toca uno para ver su respuesta. El marco de rayas indica que volverá.',
-        stage: ['huevo', 'pollito', 'loro volando'], due: 'volverá'
-      }
+QuickGame.start({
+  kind: 'tap', storeKey: MathProgress.TAPPED_KEY, fresh: 4, newsIcon: 'chick',
+  texts: {
+    en: {
+      title: "Pepa's Nest", heading: "Pepa's Nest", hello: 'Who will hatch today?', news: 'New chicks',
+      intro: 'Tap the egg with the right answer and a chick hatches. Missed ones come back until you know them.'
+    },
+    es: {
+      title: 'El nido de Pepa', heading: 'El nido de Pepa', hello: '¿Quién nacerá hoy?', news: 'Pollitos nuevos',
+      intro: 'Toca el huevo con la respuesta correcta y nacerá un pollito. Las que falles volverán hasta que te las sepas.'
     }
-  });
-
-  function paintCollection() {
-    const t = T(), all = MP.collection();
-    $('counts').innerHTML = [['eggIcon', t.eggs], ['chick', t.chicks], ['flyer', t.parrots]].map(([id, [one, many]], stage) => {
-      const n = all.filter(f => f.stage === stage).length;
-      return `<div class="count">${icon(id)}<span><b>${n}</b><small>${n === 1 ? one : many}</small></span></div>`;
-    }).join('');
-    $('peek').textContent = t.peek;
-    $('flock').innerHTML = all.map((f, i) => {
-      const id = [f.due ? 'crackIcon' : 'eggIcon', 'chick', 'flyer'][f.stage];
-      const colors = `--body:${COLORS[i % COLORS.length]};--wing:${COLORS[(i + 1) % COLORS.length]}`;
-      return `<li><button class="${f.due ? 'due' : ''}" data-key="${f.key}" aria-label="${label(f.key)}, ${t.stage[f.stage]}${f.due ? ', ' + t.due : ''}">${icon(id, f.stage === MP.PARROT ? colors : '')}${label(f.key)}</button></li>`;
-    }).join('');
   }
-  function showCollection() { paintCollection(); UI.show('collection'); }
-
-  $('flock').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const [x, y] = MP.parse(b.dataset.key);
-    $('peek').textContent = `${x} × ${y} = ${x * y}`;
-  };
-  $('collectionBtn').onclick = showCollection;
-  $('colPlayBtn').onclick = () => game.newRound(false);
-  $('colHomeBtn').onclick = game.goHome;
-  UI.onLang(() => { if (UI.showing('collection')) paintCollection(); });
-  if (location.hash === '#collection') showCollection();
-})();
+});
 </script>
 </body>
 </html>

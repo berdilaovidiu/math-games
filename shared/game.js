@@ -9,7 +9,7 @@ window.QuickGame = (() => {
 
   UI.addTexts({
     en: {
-      start: 'Play', allGames: 'All the games', seeProgress: 'See my progress', collection: 'My parrot collection', back: 'Back to start', again: 'Play again',
+      start: 'Play', allGames: 'All the games', seeProgress: 'See my progress', collection: 'My parrots', journey: "Pepa's journey", back: 'Back to start', again: 'Play again',
       correct: 'correct', pace: 'usual speed', fastest: 'fastest', paceNote: "The warm-up and the odd slow answer don't count.",
       yourAnswers: 'Your answers', roundsSoFar: 'Rounds so far', legendCorrect: 'Correct answers', legendPace: 'Seconds per answer', toPractise: 'Coming back soon',
       reset: 'Clear all progress',
@@ -23,10 +23,10 @@ window.QuickGame = (() => {
       dare: t => `Speed challenge: beat my best, ${t}`, newBest: t => `New personal best: ${t}!`, bestStays: t => `Your best is still ${t}. Try again any time!`,
       itIs: v => `it's ${v}`, nothingDue: 'Nothing to repeat. Well done!',
       chartAlt: 'Correct answers and seconds per answer for recent rounds',
-      confirmReset: 'Clear the saved rounds of both games and all your chicks and parrots?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
+      confirmReset: 'Clear the rounds of both games, all your parrots and Pepa\'s journey with its decorations?', yesReset: 'Yes, clear it', noReset: 'No, keep it'
     },
     es: {
-      start: 'Jugar', allGames: 'Todos los juegos', seeProgress: 'Ver mi progreso', collection: 'Mi colección de loros', back: 'Volver al inicio', again: 'Jugar otra vez',
+      start: 'Jugar', allGames: 'Todos los juegos', seeProgress: 'Ver mi progreso', collection: 'Mis loros', journey: 'El viaje de Pepa', back: 'Volver al inicio', again: 'Jugar otra vez',
       correct: 'aciertos', pace: 'velocidad habitual', fastest: 'la más rápida', paceNote: 'El calentamiento y alguna respuesta lenta no cuentan.',
       yourAnswers: 'Tus respuestas', roundsSoFar: 'Tus rondas', legendCorrect: 'Aciertos', legendPace: 'Segundos por respuesta', toPractise: 'Volverán pronto',
       reset: 'Borrar todo el progreso',
@@ -40,11 +40,11 @@ window.QuickGame = (() => {
       dare: t => `Reto de velocidad: supera tu récord, ${t}`, newBest: t => `¡Nuevo récord personal: ${t}!`, bestStays: t => `Tu récord sigue en ${t}. ¡Prueba otra vez cuando quieras!`,
       itIs: v => `es ${v}`, nothingDue: 'Nada que repetir. ¡Muy bien!',
       chartAlt: 'Aciertos y segundos por respuesta de las últimas rondas',
-      confirmReset: '¿Borrar las rondas guardadas de los dos juegos y todos tus pollitos y loros?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
+      confirmReset: '¿Borrar las rondas de los dos juegos, todos tus loros y el viaje de Pepa con sus adornos?', yesReset: 'Sí, borrar', noReset: 'No, guardar'
     }
   });
 
-  const SCREENS = (extraLinks, extraScreens) => `
+  const SCREENS = `
     <section class="screen on" id="home">
       ${UI.perch('big')}
       <div class="hero">
@@ -53,7 +53,8 @@ window.QuickGame = (() => {
         <button class="cta" id="startBtn" data-t="start"></button>
         <button class="dare" id="dareBtn" hidden></button>
         <div class="lastline" id="lastLine"></div>
-        ${extraLinks}
+        <a class="ghost" href="../journey/index.html" data-t="journey"></a>
+        <a class="ghost" href="../journey/index.html#parrots" data-t="collection"></a>
         <button class="ghost" id="historyBtn" data-t="seeProgress" hidden></button>
         <a class="ghost" href="../index.html" data-t="allGames"></a>
       </div>
@@ -85,18 +86,17 @@ window.QuickGame = (() => {
         <button class="ghost" id="homeBtn" data-t="back"></button>
         <button class="ghost" id="resetBtn" data-t="reset"></button>
       </div>
-    </section>
-    ${extraScreens}`;
+    </section>`;
   const RESET = `<dialog class="ask" id="resetAsk" aria-labelledby="resetAskText">
       <p id="resetAskText" data-t="confirmReset"></p>
       <div class="actions"><button class="cta" id="resetNo" data-t="noReset"></button><button class="ghost" id="resetYes" data-t="yesReset"></button></div>
     </dialog>`;
 
   /* kind: 'type' or 'tap'. storeKey: where its rounds are kept. fresh: facts per round still in the egg.
-     newsIcon: the picture for facts that reached a new stage. links, screens: extra HTML for this game. */
-  function start({ kind, storeKey, fresh = 0, newsIcon, texts, links = '', screens = '' }) {
+     newsIcon: the picture for facts that reached a new stage. */
+  function start({ kind, storeKey, fresh = 0, newsIcon, texts }) {
     UI.addTexts(texts);
-    UI.build(SCREENS(links, screens));
+    UI.build(SCREENS);
     document.body.insertAdjacentHTML('beforeend', RESET);
 
     /* ---------- rounds: kept in this browser only. What the player knows is in progress.js ---------- */
@@ -181,7 +181,6 @@ window.QuickGame = (() => {
     UI.onLang(() => { paintHome(); if (UI.showing('results')) paintResults(); });
     UI.applyLang();
     setTimeout(() => { if (UI.showing('home')) { cheer($('home'), false); say($('home'), T().hello, 2200); } }, 400);
-    return { newRound, goHome };
   }
 
   return { start };

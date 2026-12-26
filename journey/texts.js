@@ -1,0 +1,67 @@
+/* Every word of Pepa's journey, in both languages. */
+UI.addTexts({
+  en: {
+    title: "Pepa's journey", journeyTitle: "Pepa's journey home",
+    feathers: n => `${n} feathers`, homeCount: n => `${n} of 45 parrots home`,
+    welcomeTitle: 'A storm blew the parrots away!', welcomeText: '45 parrots are scattered over the islands. Help Pepa find them and bring them home.',
+    welcomeBack: (p, f) => `Everything you've done so far counts: ${p ? `${p} ${p > 1 ? 'parrots are' : 'parrot is'} already flying, and ` : ''}you have ${f} feathers.`, welcomeGo: "Let's go!",
+    island: n => `Island of the ${n}s`, islandLocked: n => `Island of the ${n}s, still hidden by the clouds`, islandWaiting: n => `Island of the ${n}s, not reached yet`,
+    allHome: 'All home!', flyingOf: (a, b) => `${a} of ${b} flying`,
+    homeIsland: "Pepa's home", parrots: 'My parrots', map: 'Back to the map', allGames: 'All the games',
+    expedition: n => `Expedition ${n}`, stopOf: (i, n) => `Stop ${i} of ${n}`,
+    setOff: 'Set off', nextStop: 'Fly to the next stop', carryOn: 'Carry on',
+    tripDone: 'Expedition complete!', tripDoneText: 'Pepa is resting. A new expedition is ready whenever you are.', decorate: "Decorate Pepa's home", another: 'One more expedition',
+    stops: {
+      nest: ['Egg bay', 'Tap the right egg.'], type: ['Echo cliff', 'Type the answer.'], missing: ['Lost number lagoon', 'A number is missing. Which egg is hiding it?'],
+      tricky: ['Old friends cove', 'Eggs with the ones that need another visit.'], recall: ['Whispering woods', 'Type the answers you know by heart.'],
+      calm: ['The flight home', 'A last mixed flight before the rest.'], storm: ['The storm', 'Ten questions. Get eight right and the parrots fly home.']
+    },
+    branch: (i, n) => `Branch ${i} of ${n}`, branchText: 'Stretch your wings. Go on when you like.', fly: "Let's fly!",
+    landed: name => `You made it: ${name}`, landedText: 'Everything is saved. Go on, or stop here for today.',
+    rightCount: r => `${r} right ${r === 1 ? 'answer' : 'answers'}`, earned: n => `+${n} feathers`, bonus: n => `Expedition gift: +${n} feathers`,
+    newParrots: 'Now flying with you', newChicks: 'New chicks', lookAgain: 'Worth another look', allRight: 'Not a single one missed!',
+    stormReady: 'The storm is waiting', stormReadyText: 'All the parrots here are flying. Beat the storm and they can go home.', faceStorm: 'Face the storm',
+    stormNotYet: 'The storm challenge opens when every parrot here is flying.', stormRetry: 'Some need more practice first. They will come up in your expeditions.',
+    stormWon: 'You beat the storm!', stormWonText: n => `The parrots of the island of the ${n}s are home.`, nextOpen: n => `The clouds have cleared over the island of the ${n}s!`, moreSoon: 'More islands will come out of the clouds soon.',
+    stormLost: 'The wind was strong today', stormLostText: r => `${r} of 10 right. You need 8. Practise these on your expeditions and the storm will wait for you.`,
+    islandDone: 'This island is complete.', practiseHere: 'Your expedition visits this island now.', notYetIsland: 'Finish the island before to come here.',
+    eggs: 'eggs', chicks: 'chicks', flying: 'flying', home: 'home',
+    legend: 'Type an answer from memory and its parrot starts to fly. The ones with a crown are rare.',
+    stage: ['still an egg', 'chick', 'flying'], isHome: 'home', due: 'needs another visit', rare: 'A rare one!', unknown: '???',
+    hatchHint: 'Get it right to find out who is inside.', chickHint: 'Type it from memory and it will fly.', close: 'Close',
+    sceneHint: 'Drag things to where you like them.', shop: 'For your island', owned: 'Put away', stored: 'Put back', missingFeathers: n => `${n} more`,
+    buyAsk: (name, n) => `Get this for ${n} feathers: ${name}?`, buyYes: 'Yes, get it', buyNo: 'Not now', emptyHome: 'Parrots that come home will live here.'
+  },
+  es: {
+    title: 'El viaje de Pepa', journeyTitle: 'El viaje de Pepa',
+    feathers: n => `${n} plumas`, homeCount: n => `${n} de 45 loros en casa`,
+    welcomeTitle: '¡Una tormenta se llevó a los loros!', welcomeText: 'Hay 45 loros repartidos por las islas. Ayuda a Pepa a encontrarlos y llevarlos a casa.',
+    welcomeBack: (p, f) => `Todo lo que has hecho hasta ahora cuenta: ${p ? `${p > 1 ? `${p} loros ya vuelan` : 'un loro ya vuela'} y ` : ''}tienes ${f} plumas.`, welcomeGo: '¡Vamos!',
+    island: n => `Isla del ${n}`, islandLocked: n => `Isla del ${n}, todavía entre las nubes`, islandWaiting: n => `Isla del ${n}, todavía sin visitar`,
+    allHome: '¡Todos en casa!', flyingOf: (a, b) => `${a} de ${b} vuelan`,
+    homeIsland: 'La casa de Pepa', parrots: 'Mis loros', map: 'Volver al mapa', allGames: 'Todos los juegos',
+    expedition: n => `Expedición ${n}`, stopOf: (i, n) => `Parada ${i} de ${n}`,
+    setOff: 'Salir de viaje', nextStop: 'Volar a la siguiente parada', carryOn: 'Seguir',
+    tripDone: '¡Expedición completa!', tripDoneText: 'Pepa está descansando. Hay otra expedición lista para cuando quieras.', decorate: 'Decorar la casa de Pepa', another: 'Otra expedición más',
+    stops: {
+      nest: ['Bahía de los huevos', 'Toca el huevo correcto.'], type: ['Acantilado del eco', 'Escribe la respuesta.'], missing: ['Laguna del número perdido', 'Falta un número. ¿Qué huevo lo esconde?'],
+      tricky: ['Cala de los viejos amigos', 'Huevos con las que necesitan otra visita.'], recall: ['Bosque de los susurros', 'Escribe las que te sabes de memoria.'],
+      calm: ['El vuelo a casa', 'Un último vuelo variado antes de descansar.'], storm: ['La tormenta', 'Diez preguntas. Con ocho aciertos, los loros vuelan a casa.']
+    },
+    branch: (i, n) => `Rama ${i} de ${n}`, branchText: 'Estira las alas. Sigue cuando quieras.', fly: '¡A volar!',
+    landed: name => `Has llegado: ${name}`, landedText: 'Todo está guardado. Sigue, o déjalo aquí por hoy.',
+    rightCount: r => `${r} ${r === 1 ? 'acierto' : 'aciertos'}`, earned: n => `+${n} plumas`, bonus: n => `Regalo de la expedición: +${n} plumas`,
+    newParrots: 'Ahora vuelan contigo', newChicks: 'Pollitos nuevos', lookAgain: 'Para mirarlas otra vez', allRight: '¡No has fallado ninguna!',
+    stormReady: 'La tormenta te espera', stormReadyText: 'Todos los loros de aquí ya vuelan. Vence a la tormenta y podrán ir a casa.', faceStorm: 'Ir a la tormenta',
+    stormNotYet: 'El reto de la tormenta se abre cuando todos los loros de aquí vuelen.', stormRetry: 'Algunos necesitan un poco más de práctica. Saldrán en tus expediciones.',
+    stormWon: '¡Has vencido a la tormenta!', stormWonText: n => `Los loros de la isla del ${n} ya están en casa.`, nextOpen: n => `¡Se han ido las nubes de la isla del ${n}!`, moreSoon: 'Pronto saldrán más islas de entre las nubes.',
+    stormLost: 'Hoy soplaba mucho viento', stormLostText: r => `${r} de 10 aciertos. Hacen falta 8. Practica estas en tus expediciones: la tormenta te esperará.`,
+    islandDone: 'Esta isla está completa.', practiseHere: 'Tu expedición visita ahora esta isla.', notYetIsland: 'Termina la isla anterior para venir aquí.',
+    eggs: 'huevos', chicks: 'pollitos', flying: 'volando', home: 'en casa',
+    legend: 'Escribe una respuesta de memoria y su loro empezará a volar. Los que llevan corona son especiales.',
+    stage: ['todavía es un huevo', 'pollito', 'volando'], isHome: 'en casa', due: 'necesita otra visita', rare: '¡Uno especial!', unknown: '???',
+    hatchHint: 'Aciértala y sabrás quién hay dentro.', chickHint: 'Escríbela de memoria y volará.', close: 'Cerrar',
+    sceneHint: 'Arrastra las cosas adonde más te gusten.', shop: 'Para tu isla', owned: 'Guardar', stored: 'Volver a poner', missingFeathers: n => `Faltan ${n}`,
+    buyAsk: (name, n) => `¿Quieres esto por ${n} plumas? ${name}`, buyYes: 'Sí, lo quiero', buyNo: 'Ahora no', emptyHome: 'Aquí vivirán los loros que vuelvan a casa.'
+  }
+});

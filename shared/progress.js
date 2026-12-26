@@ -8,17 +8,22 @@
  * A stage is never lost. A miss sets `due`, the number of right answers the fact still needs,
  * in any game. While a fact is due it keeps coming back and cannot reach a new stage.
  *
+ * Every right answer, in any game, earns a feather to spend on Pepa's home island. `feathers` only
+ * ever grows: what was spent is worked out from what was bought.
+ *
  * Speeds and rounds are not shared: tapping is faster than typing, so each game keeps its own.
  */
 window.MathProgress = (() => {
   const KEY = 'math-games-progress-v1';
   const TYPED_KEY = 'parrot-times-v1';   // rounds of Parrot Times
   const TAPPED_KEY = 'pepas-nest-v1';    // rounds of Pepa's Nest
+  const JOURNEY_KEY = 'pepas-journey-v1'; // Pepa's journey: islands, expedition and decorations
   const REPEATS = 3;                     // right answers needed after a miss
   const MAX_DUE_PER_ROUND = 4;           // so a round is never made only of hard ones
   const EGG = 0, CHICK = 1, PARROT = 2;
 
-  let state = { facts: {}, typedUpTo: '' };
+  const EMPTY = () => ({ facts: {}, typedUpTo: '', feathers: 0 });
+  let state = EMPTY();
 
   const factKey = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
   const parse = key => key.split('x').map(Number);
@@ -28,12 +33,14 @@ window.MathProgress = (() => {
   function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
   // read before every change, so a game open in another tab is not overwritten
-  function load() { const s = read(KEY); if (s && s.facts) state = { typedUpTo: '', ...s }; }
+  function load() { const s = read(KEY); if (s && s.facts) state = { ...EMPTY(), ...s }; }
 
   const get = key => state.facts[key] || { stage: EGG, due: 0 };
+  const misses = key => get(key).miss || 0;
 
   function apply(a, b, typed, right) {
     const key = factKey(a, b), f = { ...get(key) };
+    if (right) state.feathers++; else f.miss = (f.miss || 0) + 1;
     f.due = right ? Math.max(0, f.due - 1) : REPEATS;
     const reached = right && !f.due ? (typed ? PARROT : CHICK) : EGG;
     const isNew = reached > f.stage;
@@ -69,12 +76,29 @@ window.MathProgress = (() => {
     write(KEY, state);
   }
 
+  /* Once per browser: rounds played before feathers existed earn theirs, and their misses are counted. */
+  function countPastRounds() {
+    if (state.counted) return;
+    state.feathers = 0; state.counted = true;
+    Object.values(state.facts).forEach(f => { delete f.miss; });
+    [TYPED_KEY, TAPPED_KEY].forEach(k => ((read(k) || {}).sessions || []).forEach(s => s.items.forEach(([a, b, given]) => {
+      if (given === a * b) { state.feathers++; return; }
+      const f = { ...get(factKey(a, b)) };
+      f.miss = (f.miss || 0) + 1; state.facts[factKey(a, b)] = f;
+    })));
+    write(KEY, state);
+  }
+  function feathers() { load(); return state.feathers; }
+  function addFeathers(n) { load(); state.feathers += n; write(KEY, state); }
+
   function shuffle(list) {
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     return list;
   }
 
   const dueKeys = () => ALL.filter(k => get(k).due).sort((x, y) => get(y).due - get(x).due);
+  // the ones that must come back first, then the ones missed most often
+  const hardest = () => shuffle(ALL.filter(k => get(k).due || misses(k))).sort((x, y) => get(y).due - get(x).due || misses(y) - misses(x));
 
   /* Picks n different facts as [a, b] pairs: some that were missed, up to `fresh` still in
      the egg, and the rest at random. */
@@ -98,15 +122,16 @@ window.MathProgress = (() => {
 
   /* Forgets everything, in every game. */
   function clearAll() {
-    state = { facts: {}, typedUpTo: '' };
-    [KEY, TYPED_KEY, TAPPED_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    state = { ...EMPTY(), counted: true };
+    [KEY, TYPED_KEY, TAPPED_KEY, JOURNEY_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   }
 
   const typedStore = read(TYPED_KEY);
   importTyped(typedStore && typedStore.sessions);
+  countPastRounds();
 
   // a page restored by the Back button would still hold the old numbers
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-  return { TYPED_KEY, TAPPED_KEY, EGG, CHICK, PARROT, factKey, parse, record, roundRecorded, dueKeys, pick, collection, clearAll, shuffle };
+  return { TYPED_KEY, TAPPED_KEY, JOURNEY_KEY, EGG, CHICK, PARROT, factKey, parse, record, roundRecorded, dueKeys, hardest, feathers, addFeathers, pick, collection, clearAll, shuffle };
 })();
