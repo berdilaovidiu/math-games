@@ -22,6 +22,7 @@ window.MathProgress = (() => {
   const TYPED_KEY = 'parrot-times-v1';   // rounds of Parrot Times
   const TAPPED_KEY = 'pepas-nest-v1';    // rounds of Pepa's Nest
   const GAPS_KEY = 'lost-numbers-v1';    // rounds of Lost numbers
+  const STORIES_KEY = 'pepas-stories-v1'; // Pepa's Stories: the storybook
   const JOURNEY_KEY = 'pepas-journey-v1'; // Pepa's journey: islands, expedition and decorations
   const REPEATS = 3;                     // right answers needed after a miss
   const MAX_DUE_PER_ROUND = 4;           // so a round is never made only of hard ones
@@ -148,7 +149,7 @@ window.MathProgress = (() => {
   /* Forgets everything, in every game. */
   function clearAll() {
     state = { ...EMPTY(), counted: true };
-    [KEY, TYPED_KEY, TAPPED_KEY, GAPS_KEY, JOURNEY_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    [KEY, TYPED_KEY, TAPPED_KEY, GAPS_KEY, STORIES_KEY, JOURNEY_KEY].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   }
 
   const typedStore = read(TYPED_KEY);
@@ -158,5 +159,5 @@ window.MathProgress = (() => {
   // a page restored by the Back button would still hold the old numbers
   window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-  return { TYPED_KEY, TAPPED_KEY, GAPS_KEY, JOURNEY_KEY, EGG, CHICK, PARROT, factKey, parse, record, roundRecorded, dueKeys, gapKeys, hardest, feathers, addFeathers, pick, pickMissing, toPairs, collection, clearAll, shuffle };
+  return { TYPED_KEY, TAPPED_KEY, GAPS_KEY, STORIES_KEY, JOURNEY_KEY, EGG, CHICK, PARROT, factKey, parse, record, roundRecorded, dueKeys, gapKeys, hardest, feathers, addFeathers, pick, pickMissing, toPairs, collection, clearAll, shuffle };
 })();

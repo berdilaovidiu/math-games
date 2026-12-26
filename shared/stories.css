@@ -1,0 +1,56 @@
+/* Word problems: the story, the drawing that helps with it and the storybook. */
+.stories .story{position:relative;margin:4px 0 12px;padding:18px 20px 16px;border-radius:24px;border:3px solid var(--line);background:var(--card)}
+.stories .story.in{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.stories .pic{float:right;margin:-2px 0 4px 12px;font-size:2.6rem;line-height:1}
+.stories .told,.stories .asked{margin:0;font-size:1.25rem;line-height:1.45;font-weight:700;text-wrap:pretty}
+.stories .asked{margin-top:8px;font-weight:900;color:var(--orchid)}
+.stories .asked.good{color:var(--good)}
+.stories .parrot{width:84px}
+.stories .branch{width:180px}
+.stories .bubble{left:calc(50% + 46px)}
+.stories .answer{width:170px;min-width:0}
+.stories .side{display:flex;flex-direction:column;justify-content:center}
+.stories .side .cta{margin-top:6px}
+.stories.resting .story,.stories.resting .help,.stories.resting .side{display:none}
+.stories .next,.stories .cards{display:none}
+.stories[data-phase="choose"] .pad,.stories[data-phase="choose"] .answer,.stories[data-phase="told"] .pad,.stories[data-phase="told"] .answer{display:none}
+.stories:not([data-phase="ask"]) .hint{display:none}
+.stories[data-phase="choose"] .cards{display:grid;gap:12px}
+.stories[data-phase="told"] .next{display:block}
+
+.note{margin:8px 0 12px;text-align:center;font-weight:800;color:var(--ink);text-wrap:pretty}
+.bars{display:block;width:100%;max-width:420px;margin:0 auto}
+.bars text{font-family:"Sniglet",cursive;font-size:16px;text-anchor:middle;fill:#3B1450}
+.bars .all{fill:var(--ink)}
+.bars .line{fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linejoin:round}
+.bars .bit{fill:#FFD97A}
+.bars .ask{fill:#BFF0D4;stroke:var(--leaf);stroke-width:2}
+.bars .off{fill:#FFC4DD;stroke:var(--flamingo);stroke-width:2;stroke-dasharray:5 4}
+.work{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 10px;font-family:"Sniglet",cursive;font-size:1.9rem}
+.work b{font-weight:800}
+.calc{min-height:62px;padding:10px 16px;border-radius:20px;border:3px solid var(--orchid);background:var(--card);font-family:"Sniglet",cursive;font-size:1.4rem;touch-action:manipulation}
+.calc:active:not(:disabled){transform:translateY(3px)}
+.calc.dim{opacity:.4;border-color:var(--line);cursor:default}
+.calc.glow{border-color:var(--mango);box-shadow:0 0 14px var(--mango)}
+
+/* results and storybook */
+.tales{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tales li{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:16px;background:var(--card);font-weight:700}
+.tales .pic{font-size:2rem;line-height:1}
+.tales b{display:block;font-family:"Sniglet",cursive;color:var(--good)}
+.tales small{color:var(--ink-soft)}
+.won{display:flex !important;align-items:center;justify-content:center;gap:6px}
+.won svg{width:18px;height:26px}
+.pages{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.pages li{display:grid;place-items:center;aspect-ratio:3/4;border-radius:6px 14px 14px 6px;border:2px dashed var(--line);font-family:"Sniglet",cursive;font-size:1.3rem;color:var(--ink-soft)}
+.pages .found{border:2px solid var(--mango);background:var(--card);font-size:1.9rem}
+#book .meter{height:16px;border-radius:999px;background:var(--card);border:2px solid var(--line);overflow:hidden;margin:0 auto 8px;width:100%;max-width:340px}
+#book .meter i{display:block;height:100%;background:var(--good)}
+
+/* small phones: the story and the keypad must fit together */
+@media (orientation:portrait) and (max-height:740px){
+  .stories .perch{display:none}
+  .stories .told,.stories .asked{font-size:1.12rem}
+  .stories .story{padding:14px 16px 12px}
+}
+@media (orientation:landscape) and (max-height:620px){.stories .perch{display:none}}
