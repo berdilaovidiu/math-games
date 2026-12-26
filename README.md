@@ -6,7 +6,7 @@ Small math games for children, in Spanish and English. They run in the browser w
 - `parrot-times/`: Parrot Times / Tablas con Pepa, a times tables game. The answers are typed.
 - `pepas-nest/`: Pepa's Nest / El nido de Pepa, an easier one. The player taps the right answer among four eggs.
 - `lost-numbers/`: Lost numbers / Números perdidos, multiplications with a number missing (6 × ? = 42), which prepares for division. Tapped among eggs or, as the harder step, typed.
-- `pepas-stories/`: Pepa's Stories / Los problemas de Pepa, short word problems with one or two steps, and a storybook that fills up.
+- `pepas-stories/`: Pepa's Stories / Los problemas de Pepa, short word problems with one or two steps that tell the tale of the journey, and a storybook that fills up with it.
 - `journey/`: Pepa's journey / El viaje de Pepa, an adventure that takes turns between the games. `data.js` holds the islands, the parrots and the decorations, `texts.js` every word, and `journey.js` the rest. The stops of an expedition are the `STOPS` list in `journey.js`, and `OPEN_ISLANDS` in `data.js` says how many islands can be visited.
 - `shared/progress.js`: which multiplications the player knows and which must come back, shared by all the games.
 - `shared/round.js`: one round of questions, typed or tapped, for the result or for a missing number, with the warm-up, the pause and how speed is measured.

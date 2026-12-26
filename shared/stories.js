@@ -1,5 +1,6 @@
 /*
- * The word problems of Pepa's Stories. Each story is written on its own in Spanish and in English.
+ * The word problems of Pepa's Stories. Together they tell the tale of Pepa's journey: the storm, the islands,
+ * the lost eggs, the flight home and the party. Each one is written on its own in Spanish and in English.
  *
  * A story belongs to a kind, and the kind says which numbers it gets, how it is worked out, which
  * calculations look right but do not fit, and what to tell the player who picks one of those.
@@ -7,9 +8,10 @@
  * Every number in a story is 2 or more, so its nouns are always plural. Keep it that way: a story
  * must read well with any numbers its kind can give, and have one clear answer.
  *
- * To add a story, add it to STORIES: { id, kind, icon, es, en }. es and en are
+ * To add a story, put it where it belongs in CHAPTERS: { id, kind, icon, es, en }. es and en are
  * n => [what happens, the question, the answer as a sentence]. An id is never reused or renamed,
- * because the player's storybook remembers it.
+ * because the player's storybook remembers it. (An id may no longer match
+ * its story, because the first stories were rewritten.) A story must also make sense on its own.
  *   times, asMany       n.a groups of n.b                    n.r in all
  *   share               n.t shared among n.a                 n.r each
  *   group               n.t in groups of n.b                 n.r groups
@@ -21,193 +23,187 @@
  */
 window.Stories = (() => {
   const MP = MathProgress;
-  const STORIES = [
-    /* ---------- equal groups ---------- */
-    { id: 'nests', kind: 'times', icon: '🥚',
-      es: n => [`Pepa encuentra ${n.a} nidos. En cada nido hay ${n.b} huevos.`, '¿Cuántos huevos hay en total?', `Hay ${n.r} huevos en total.`],
-      en: n => [`Pepa finds ${n.a} nests with ${n.b} eggs in each one.`, 'How many eggs are there altogether?', `There are ${n.r} eggs altogether.`] },
-    { id: 'necklaces', kind: 'times', icon: '🐚',
-      es: n => [`Luna quiere hacer ${n.a} collares. Para cada collar necesita ${n.b} conchas.`, '¿Cuántas conchas necesita en total?', `Necesita ${n.r} conchas.`],
-      en: n => [`Luna wants to make ${n.a} necklaces. Each necklace needs ${n.b} shells.`, 'How many shells does Luna need?', `Luna needs ${n.r} shells.`] },
-    { id: 'songs', kind: 'times', icon: '🎵',
-      es: n => [`Kiwi canta ${n.b} canciones cada mañana, sin faltar ni un día.`, `¿Cuántas canciones canta en ${n.a} días?`, `Canta ${n.r} canciones.`],
-      en: n => [`Kiwi sings ${n.b} songs every morning and never misses a day.`, `How many songs does Kiwi sing in ${n.a} days?`, `Kiwi sings ${n.r} songs.`] },
-    { id: 'palms', kind: 'times', icon: '🌴',
-      es: n => [`En la playa hay ${n.a} palmeras. De cada una cuelgan ${n.b} cocos.`, '¿Cuántos cocos hay entre todas las palmeras?', `Hay ${n.r} cocos.`],
-      en: n => [`There are ${n.a} palm trees on the beach, and ${n.b} coconuts are hanging from each one.`, 'How many coconuts are there on all the trees?', `There are ${n.r} coconuts.`] },
-    { id: 'boats', kind: 'times', icon: '⛵',
-      es: n => [`Llegan ${n.a} barcas a la isla. En cada barca viajan ${n.b} loros.`, '¿Cuántos loros llegan a la isla?', `Llegan ${n.r} loros.`],
-      en: n => [`${n.a} boats arrive at the island, each carrying ${n.b} parrots.`, 'How many parrots arrive at the island?', `${n.r} parrots arrive.`] },
-    { id: 'icecream', kind: 'times', icon: '🍦',
-      es: n => [`Un helado de mango cuesta ${n.b} plumas. Coco compra ${n.a} helados para sus amigos.`, '¿Cuántas plumas paga Coco?', `Paga ${n.r} plumas.`],
-      en: n => [`A mango ice cream costs ${n.b} feathers. Coco buys ${n.a} of them for some friends.`, 'How many feathers does Coco pay?', `Coco pays ${n.r} feathers.`] },
-    { id: 'garden', kind: 'times', icon: '🌷',
-      es: n => [`Pepa planta tulipanes en ${n.a} filas, con ${n.b} tulipanes en cada fila.`, '¿Cuántos tulipanes planta?', `Planta ${n.r} tulipanes.`],
-      en: n => [`Pepa plants tulips in ${n.a} rows, with ${n.b} tulips in each row.`, 'How many tulips does she plant?', `She plants ${n.r} tulips.`] },
-    { id: 'lanterns', kind: 'times', icon: '🏮',
-      es: n => [`Esta noche hay fiesta. Nube cuelga ${n.b} farolillos en cada rama de un árbol que tiene ${n.a} ramas.`, '¿Cuántos farolillos cuelga?', `Cuelga ${n.r} farolillos.`],
-      en: n => [`It's party night! Nube hangs ${n.b} lanterns on every branch of a tree. The tree has ${n.a} branches.`, 'How many lanterns does Nube hang?', `Nube hangs ${n.r} lanterns.`] },
-    { id: 'cookies', kind: 'times', icon: '🍪',
-      es: n => [`Lima saca del horno ${n.a} bandejas. En cada bandeja hay ${n.b} galletas.`, '¿Cuántas galletas ha hecho Lima?', `Ha hecho ${n.r} galletas.`],
-      en: n => [`Lima takes ${n.a} trays out of the oven. There are ${n.b} cookies on each tray.`, 'How many cookies has Lima baked?', `Lima has baked ${n.r} cookies.`] },
-    { id: 'laps', kind: 'times', icon: '🏝️',
-      es: n => [`Tiki tarda ${n.b} minutos en dar una vuelta a la isla volando.`, `Si siempre vuela igual de rápido, ¿cuántos minutos tarda en dar ${n.a} vueltas?`, `Tarda ${n.r} minutos.`],
-      en: n => [`It takes Tiki ${n.b} minutes to fly once around the island.`, `At the same speed, how many minutes do ${n.a} laps take?`, `They take ${n.r} minutes.`] },
-
-    /* ---------- so many times as much ---------- */
-    { id: 'shellhunt', kind: 'asMany', icon: '🔎',
-      es: n => [`Luna ha encontrado ${n.b} caracolas. Pepa ha encontrado ${n.a} veces esa cantidad.`, '¿Cuántas caracolas ha encontrado Pepa?', `Pepa ha encontrado ${n.r} caracolas.`],
-      en: n => [`Luna has found ${n.b} seashells. Pepa has found ${n.a} times as many.`, 'How many seashells has Pepa found?', `Pepa has found ${n.r} seashells.`] },
-    { id: 'plant', kind: 'asMany', icon: '🌱',
-      es: n => [`La planta de Kiwi mide ${n.b} centímetros. La de Coco mide ${n.a} veces esa altura.`, '¿Cuántos centímetros mide la planta de Coco?', `Mide ${n.r} centímetros.`],
-      en: n => [`Kiwi's plant is ${n.b} centimeters tall. Coco's plant is ${n.a} times as tall.`, "How many centimeters tall is Coco's plant?", `It is ${n.r} centimeters tall.`] },
-    { id: 'flight', kind: 'asMany', icon: '🌈',
-      es: n => [`Nube ha volado ${n.b} kilómetros. Tiki ha volado ${n.a} veces esa distancia.`, '¿Cuántos kilómetros ha volado Tiki?', `Tiki ha volado ${n.r} kilómetros.`],
-      en: n => [`Nube has flown ${n.b} kilometers. Tiki has flown ${n.a} times as far.`, 'How many kilometers has Tiki flown?', `Tiki has flown ${n.r} kilometers.`] },
-    { id: 'turtle', kind: 'asMany', icon: '🐢',
-      es: n => [`Pepa tiene ${n.b} años. Su amiga la tortuga tiene ${n.a} veces esa edad.`, '¿Cuántos años tiene la tortuga?', `La tortuga tiene ${n.r} años.`],
-      en: n => [`Pepa is ${n.b} years old. Her friend the turtle is ${n.a} times as old.`, 'How old is the turtle?', `The turtle is ${n.r} years old.`] },
-
-    /* ---------- sharing equally ---------- */
-    { id: 'seeds', kind: 'share', icon: '🌻',
-      es: n => [`Pepa reparte ${n.t} semillas entre ${n.a} pollitos. Todos reciben las mismas.`, '¿Cuántas semillas recibe cada pollito?', `Cada pollito recibe ${n.r} semillas.`],
-      en: n => [`Pepa shares ${n.t} seeds equally among ${n.a} chicks.`, 'How many seeds does each chick get?', `Each chick gets ${n.r} seeds.`] },
-    { id: 'boxes', kind: 'share', icon: '📦',
-      es: n => [`Coco guarda ${n.t} piedras de colores en ${n.a} cajas. Pone las mismas en cada caja.`, '¿Cuántas piedras hay en cada caja?', `Hay ${n.r} piedras en cada caja.`],
-      en: n => [`Coco puts ${n.t} colored stones into ${n.a} boxes, with the same number in each box.`, 'How many stones are in each box?', `There are ${n.r} stones in each box.`] },
-    { id: 'sleep', kind: 'share', icon: '🌙',
-      es: n => [`Esta noche, ${n.t} loros duermen en ${n.a} árboles. En todos los árboles hay el mismo número de loros.`, '¿Cuántos loros duermen en cada árbol?', `En cada árbol duermen ${n.r} loros.`],
-      en: n => [`Tonight, ${n.t} parrots are sleeping in ${n.a} trees. Every tree has the same number of parrots.`, 'How many parrots are sleeping in each tree?', `${n.r} parrots are sleeping in each tree.`] },
-    { id: 'reading', kind: 'share', icon: '📖',
-      es: n => [`Nube ha leído un libro de ${n.t} páginas en ${n.a} días. Cada día ha leído el mismo número de páginas.`, '¿Cuántas páginas ha leído cada día?', `Ha leído ${n.r} páginas cada día.`],
-      en: n => [`Nube read a book of ${n.t} pages in ${n.a} days, with the same number of pages every day.`, 'How many pages did Nube read each day?', `Nube read ${n.r} pages each day.`] },
-    { id: 'mangos', kind: 'share', icon: '🥭',
-      es: n => [`Un grupo de ${n.a} amigos recoge ${n.t} mangos. Se los reparten en partes iguales.`, '¿Cuántos mangos le tocan a cada uno?', `A cada uno le tocan ${n.r} mangos.`],
-      en: n => [`A group of ${n.a} friends picks ${n.t} mangoes and shares them equally.`, 'How many mangoes does each friend get?', `Each friend gets ${n.r} mangoes.`] },
-    { id: 'bracelets', kind: 'share', icon: '📿',
-      es: n => [`Luna usa ${n.t} perlas para hacer ${n.a} pulseras iguales.`, '¿Cuántas perlas lleva cada pulsera?', `Cada pulsera lleva ${n.r} perlas.`],
-      en: n => [`Luna uses ${n.t} pearls to make ${n.a} bracelets that are all the same.`, 'How many pearls are on each bracelet?', `There are ${n.r} pearls on each bracelet.`] },
-    { id: 'chairs', kind: 'share', icon: '🎤',
-      es: n => [`Kiwi va a dar un concierto. Coloca ${n.t} sillas en ${n.a} filas iguales.`, '¿Cuántas sillas hay en cada fila?', `Hay ${n.r} sillas en cada fila.`],
-      en: n => [`Kiwi is giving a concert and sets out ${n.t} chairs in ${n.a} equal rows.`, 'How many chairs are in each row?', `There are ${n.r} chairs in each row.`] },
-
-    /* ---------- how many groups ---------- */
-    { id: 'chocolate', kind: 'group', icon: '🍫',
-      es: n => [`Pepa ha hecho ${n.t} bombones. Los guarda en cajas de ${n.b}.`, '¿Cuántas cajas llena?', `Llena ${n.r} cajas.`],
-      en: n => [`Pepa has made ${n.t} chocolates. She packs them in boxes of ${n.b}.`, 'How many boxes does she fill?', `She fills ${n.r} boxes.`] },
-    { id: 'crossing', kind: 'group', icon: '🌊',
-      es: n => [`Un grupo de ${n.t} loros quiere cruzar el mar. En cada barca caben ${n.b}.`, '¿Cuántas barcas necesitan?', `Necesitan ${n.r} barcas.`],
-      en: n => [`A group of ${n.t} parrots wants to cross the sea. Each boat can carry ${n.b} of them.`, 'How many boats do they need?', `They need ${n.r} boats.`] },
-    { id: 'crowns', kind: 'group', icon: '🌼',
-      es: n => [`Para hacer una corona hacen falta ${n.b} margaritas. Luna tiene ${n.t} margaritas.`, '¿Cuántas coronas puede hacer?', `Puede hacer ${n.r} coronas.`],
-      en: n => [`It takes ${n.b} daisies to make a crown. Luna has ${n.t} daisies.`, 'How many crowns can Luna make?', `Luna can make ${n.r} crowns.`] },
-    { id: 'juice', kind: 'group', icon: '🍹',
-      es: n => [`Un zumo de piña cuesta ${n.b} plumas. Tiki tiene ${n.t} plumas.`, '¿Cuántos zumos puede comprar?', `Puede comprar ${n.r} zumos.`],
-      en: n => [`A pineapple juice costs ${n.b} feathers. Tiki has ${n.t} feathers.`, 'How many juices can Tiki buy?', `Tiki can buy ${n.r} juices.`] },
-    { id: 'bedtime', kind: 'group', icon: '⭐',
-      es: n => [`Coco empieza un libro de ${n.t} páginas y lee ${n.b} páginas cada noche.`, '¿Cuántas noches tarda en terminarlo?', `Tarda ${n.r} noches.`],
-      en: n => [`Coco starts a book of ${n.t} pages and reads ${n.b} pages every night.`, 'How many nights does it take to finish the book?', `It takes ${n.r} nights.`] },
-    { id: 'sunflowers', kind: 'group', icon: '🌞',
-      es: n => [`Nube planta ${n.t} girasoles en filas de ${n.b}.`, '¿Cuántas filas de girasoles hay?', `Hay ${n.r} filas.`],
-      en: n => [`Nube plants ${n.t} sunflowers in rows of ${n.b}.`, 'How many rows of sunflowers are there?', `There are ${n.r} rows.`] },
-    { id: 'bags', kind: 'group', icon: '🎁',
-      es: n => [`Lima prepara bolsas de regalo con ${n.b} caramelos en cada una. Tiene ${n.t} caramelos.`, '¿Cuántas bolsas puede llenar?', `Puede llenar ${n.r} bolsas.`],
-      en: n => [`Lima is making gift bags with ${n.b} candies in each one. There are ${n.t} candies to use.`, 'How many bags can Lima fill?', `Lima can fill ${n.r} bags.`] },
-
-    /* ---------- adding ---------- */
-    { id: 'berries', kind: 'add', icon: '🍓',
-      es: n => [`Pepa recoge ${n.x} fresas por la mañana. Por la tarde recoge ${n.y}.`, '¿Cuántas fresas recoge en todo el día?', `Recoge ${n.r} fresas.`],
-      en: n => [`Pepa picks ${n.x} strawberries in the morning and ${n.y} in the afternoon.`, 'How many strawberries does she pick that day?', `She picks ${n.r} strawberries.`] },
-    { id: 'landing', kind: 'add', icon: '🌳',
-      es: n => [`Hay ${n.x} loros en un árbol muy grande. Llegan volando otros ${n.y}.`, '¿Cuántos loros hay ahora en el árbol?', `Ahora hay ${n.r} loros.`],
-      en: n => [`There are ${n.x} parrots in a very big tree. Another ${n.y} fly in and join them.`, 'How many parrots are in the tree now?', `There are ${n.r} parrots now.`] },
-    { id: 'marbles', kind: 'add', icon: '🔮',
-      es: n => [`Kiwi tiene ${n.x} canicas. Luna tiene ${n.y} más que Kiwi.`, '¿Cuántas canicas tiene Luna?', `Luna tiene ${n.r} canicas.`],
-      en: n => [`Kiwi has ${n.x} marbles. Luna has ${n.y} more than Kiwi.`, 'How many marbles does Luna have?', `Luna has ${n.r} marbles.`] },
-    { id: 'gift', kind: 'add', icon: '💌',
-      es: n => [`Tiki regala ${n.y} pegatinas a Nube y todavía le quedan ${n.x}.`, '¿Cuántas pegatinas tenía Tiki antes de regalarlas?', `Tenía ${n.r} pegatinas.`],
-      en: n => [`Tiki gives ${n.y} stickers to Nube and still has ${n.x} left.`, 'How many stickers did Tiki have before giving any away?', `Tiki had ${n.r} stickers.`] },
-    { id: 'cargo', kind: 'add', icon: '🥥',
-      es: n => [`Un barco sale del puerto con ${n.x} cocos. En la siguiente isla suben ${n.y} cocos más.`, '¿Cuántos cocos lleva ahora el barco?', `Lleva ${n.r} cocos.`],
-      en: n => [`A ship leaves the harbor with ${n.x} coconuts. At the next island, ${n.y} more are loaded.`, 'How many coconuts is the ship carrying now?', `It is carrying ${n.r} coconuts.`] },
-
-    /* ---------- taking away, what is missing, the difference ---------- */
-    { id: 'snack', kind: 'sub', icon: '🌰',
-      es: n => [`Pepa tiene ${n.x} nueces y se come ${n.y}.`, '¿Cuántas nueces le quedan?', `Le quedan ${n.r} nueces.`],
-      en: n => [`Pepa has ${n.x} nuts and eats ${n.y} of them.`, 'How many nuts does she have left?', `She has ${n.r} nuts left.`] },
-    { id: 'beach', kind: 'sub', icon: '🏖️',
-      es: n => [`Había ${n.x} loros en la playa, pero ${n.y} se han ido volando.`, '¿Cuántos loros quedan en la playa?', `Quedan ${n.r} loros.`],
-      en: n => [`There were ${n.x} parrots on the beach, but ${n.y} have flown away.`, 'How many parrots are still on the beach?', `${n.r} parrots are still there.`] },
-    { id: 'pineapples', kind: 'sub', icon: '🍍',
-      es: n => [`Coco ha recogido ${n.x} piñas y Nube ha recogido ${n.y}.`, '¿Cuántas piñas más ha recogido Coco que Nube?', `Coco ha recogido ${n.r} piñas más.`],
-      en: n => [`Coco has picked ${n.x} pineapples and Nube has picked ${n.y}.`, 'How many more pineapples has Coco picked than Nube?', `Coco has picked ${n.r} more.`] },
-    { id: 'butterflies', kind: 'sub', icon: '🦋',
-      es: n => [`Luna quiere dibujar ${n.x} mariposas. Ya ha dibujado ${n.y}.`, '¿Cuántas mariposas le faltan?', `Le faltan ${n.r} mariposas.`],
-      en: n => [`Luna wants to draw ${n.x} butterflies and has already drawn ${n.y}.`, 'How many butterflies are left to draw?', `There are ${n.r} butterflies left to draw.`] },
-    { id: 'bookmark', kind: 'sub', icon: '🔖',
-      es: n => [`El cuento de Pepa tiene ${n.x} páginas. Ya ha leído ${n.y}.`, '¿Cuántas páginas le faltan por leer?', `Le faltan ${n.r} páginas.`],
-      en: n => [`Pepa's storybook has ${n.x} pages. She has already read ${n.y} of them.`, 'How many pages does she still have to read?', `She still has ${n.r} pages to read.`] },
-    { id: 'balloons', kind: 'sub', icon: '🎈',
-      es: n => [`Tiki ha inflado ${n.x} globos. Lima ha inflado ${n.y} menos que Tiki.`, '¿Cuántos globos ha inflado Lima?', `Lima ha inflado ${n.r} globos.`],
-      en: n => [`Tiki has blown up ${n.x} balloons. Lima has blown up ${n.y} fewer than Tiki.`, 'How many balloons has Lima blown up?', `Lima has blown up ${n.r} balloons.`] },
-
-    /* ---------- two steps: equal groups, then some fewer or some more ---------- */
-    { id: 'picnic', kind: 'timesMinus', icon: '🍒',
-      es: n => [`Pepa tiene ${n.a} bolsas con ${n.b} cerezas en cada una. Se come ${n.c} cerezas.`, '¿Cuántas cerezas le quedan?', `Le quedan ${n.r} cerezas.`],
-      en: n => [`Pepa has ${n.a} bags with ${n.b} cherries in each one. She eats ${n.c} cherries.`, 'How many cherries does she have left?', `She has ${n.r} cherries left.`] },
-    { id: 'candles', kind: 'timesMinus', icon: '🎂',
-      es: n => [`Luna compra ${n.a} cajas de ${n.b} velas. Al abrirlas ve que hay ${n.c} velas rotas.`, '¿Cuántas velas están bien?', `Hay ${n.r} velas que están bien.`],
-      en: n => [`Luna buys ${n.a} boxes of ${n.b} candles. When they are opened, ${n.c} of the candles are broken.`, 'How many candles are not broken?', `${n.r} candles are not broken.`] },
-    { id: 'bakery', kind: 'timesMinus', icon: '🧁',
-      es: n => [`Lima hornea ${n.a} bandejas de ${n.b} magdalenas y regala ${n.c} a Tiki.`, '¿Cuántas magdalenas le quedan a Lima?', `Le quedan ${n.r} magdalenas.`],
-      en: n => [`Lima bakes ${n.a} trays of ${n.b} muffins and gives ${n.c} muffins to Tiki.`, 'How many muffins does Lima have left?', `Lima has ${n.r} muffins left.`] },
-    { id: 'savings', kind: 'timesMinus', icon: '🎩',
-      es: n => [`Kiwi ahorra ${n.b} plumas cada semana durante ${n.a} semanas. Después gasta ${n.c} plumas en un sombrero.`, '¿Cuántas plumas le quedan?', `Le quedan ${n.r} plumas.`],
-      en: n => [`Kiwi saves ${n.b} feathers every week for ${n.a} weeks, and then spends ${n.c} feathers on a hat.`, 'How many feathers does Kiwi have left?', `Kiwi has ${n.r} feathers left.`] },
-    { id: 'roses', kind: 'timesPlus', icon: '🌹',
-      es: n => [`En el jardín hay ${n.a} filas de ${n.b} rosas. Pepa planta ${n.c} rosas más.`, '¿Cuántas rosas hay ahora en el jardín?', `Ahora hay ${n.r} rosas.`],
-      en: n => [`The garden has ${n.a} rows of ${n.b} roses. Pepa plants ${n.c} more.`, 'How many roses are in the garden now?', `There are ${n.r} roses now.`] },
-    { id: 'baskets', kind: 'timesPlus', icon: '🍋',
-      es: n => [`Coco llena ${n.a} cestas con ${n.b} limones en cada una, y todavía le sobran ${n.c} limones.`, '¿Cuántos limones tiene Coco en total?', `Tiene ${n.r} limones.`],
-      en: n => [`Coco fills ${n.a} baskets with ${n.b} lemons each and still has ${n.c} lemons left over.`, 'How many lemons does Coco have altogether?', `Coco has ${n.r} lemons.`] },
-    { id: 'thickbook', kind: 'timesPlus', icon: '📚',
-      es: n => [`Nube lee ${n.b} páginas cada día. Después de ${n.a} días, le faltan ${n.c} páginas para acabar el libro.`, '¿Cuántas páginas tiene el libro?', `El libro tiene ${n.r} páginas.`],
-      en: n => [`Nube reads ${n.b} pages a day. After ${n.a} days, there are still ${n.c} pages to go.`, 'How many pages does the book have?', `The book has ${n.r} pages.`] },
-    { id: 'concert', kind: 'timesPlus', icon: '🎟️',
-      es: n => [`Una entrada para el concierto cuesta ${n.b} plumas. Tiki compra ${n.a} entradas y un zumo de ${n.c} plumas.`, '¿Cuántas plumas gasta en total?', `Gasta ${n.r} plumas.`],
-      en: n => [`A concert ticket costs ${n.b} feathers. Tiki buys ${n.a} tickets, and a juice for ${n.c} feathers.`, 'How many feathers does Tiki spend altogether?', `Tiki spends ${n.r} feathers.`] },
-
-    /* ---------- two steps: put together or take away, then share ---------- */
-    { id: 'together', kind: 'addShare', icon: '🤝',
-      es: n => [`Pepa encuentra ${n.x} semillas y Kiwi encuentra ${n.y}. Las juntan y las reparten por igual entre ${n.a} pollitos.`, '¿Cuántas semillas recibe cada pollito?', `Cada pollito recibe ${n.r} semillas.`],
-      en: n => [`Pepa finds ${n.x} seeds and Kiwi finds ${n.y}. They put them together and share them equally among ${n.a} chicks.`, 'How many seeds does each chick get?', `Each chick gets ${n.r} seeds.`] },
-    { id: 'pearls', kind: 'addShare', icon: '👑',
-      es: n => [`Luna tiene ${n.x} perlas blancas y ${n.y} perlas rosas. Con todas ellas hace ${n.a} collares, y todos llevan el mismo número de perlas.`, '¿Cuántas perlas lleva cada collar?', `Cada collar lleva ${n.r} perlas.`],
-      en: n => [`Luna has ${n.x} white pearls and ${n.y} pink pearls, and uses them all to make ${n.a} necklaces. Every necklace has the same number of pearls.`, 'How many pearls are on each necklace?', `There are ${n.r} pearls on each necklace.`] },
-    { id: 'treats', kind: 'subShare', icon: '🍩',
-      es: n => [`Lima hace ${n.x} rosquillas y se come ${n.y}. Reparte las demás por igual entre ${n.a} amigos.`, '¿Cuántas rosquillas recibe cada amigo?', `Cada amigo recibe ${n.r} rosquillas.`],
-      en: n => [`Lima makes ${n.x} doughnuts and eats ${n.y} of them. The rest are shared equally among ${n.a} friends.`, 'How many doughnuts does each friend get?', `Each friend gets ${n.r} doughnuts.`] },
-    { id: 'ripe', kind: 'subShare', icon: '🍌',
-      es: n => [`Coco recoge ${n.x} plátanos, pero ${n.y} están verdes y los aparta. Guarda los demás en ${n.a} cajas, los mismos en cada una.`, '¿Cuántos plátanos hay en cada caja?', `Hay ${n.r} plátanos en cada caja.`],
-      en: n => [`Coco picks ${n.x} bananas, but ${n.y} are not ripe and are put aside. The others go into ${n.a} boxes, with the same number in each box.`, 'How many bananas are in each box?', `There are ${n.r} bananas in each box.`] },
-
-    /* ---------- two steps: what goes in each one, then all of them ---------- */
-    { id: 'fruit', kind: 'sumTimes', icon: '🧺',
-      es: n => [`Pepa prepara ${n.a} cestas de fruta. En cada cesta pone ${n.x} mangos y ${n.y} plátanos.`, '¿Cuántas frutas pone en total?', `Pone ${n.r} frutas.`],
-      en: n => [`Pepa prepares ${n.a} fruit baskets. She puts ${n.x} mangoes and ${n.y} bananas in each basket.`, 'How many pieces of fruit does she use altogether?', `She uses ${n.r} pieces of fruit.`] },
-    { id: 'bouquets', kind: 'sumTimes', icon: '💐',
-      es: n => [`Nube hace ${n.a} ramos. Cada ramo lleva ${n.x} flores rojas y ${n.y} flores amarillas.`, '¿Cuántas flores usa Nube en total?', `Usa ${n.r} flores.`],
-      en: n => [`Nube makes ${n.a} bouquets. Each one has ${n.x} red flowers and ${n.y} yellow flowers.`, 'How many flowers does Nube use altogether?', `Nube uses ${n.r} flowers.`] },
-
-    /* ---------- two steps: share, then some more or some fewer ---------- */
-    { id: 'lucky', kind: 'sharePlus', icon: '🐣',
-      es: n => [`Pepa reparte ${n.t} semillas por igual entre ${n.a} pollitos. Después, cada pollito encuentra ${n.c} semillas más.`, '¿Cuántas semillas tiene ahora cada pollito?', `Cada pollito tiene ${n.r} semillas.`],
-      en: n => [`Pepa shares ${n.t} seeds equally among ${n.a} chicks. Then each chick finds ${n.c} more seeds.`, 'How many seeds does each chick have now?', `Each chick has ${n.r} seeds.`] },
-    { id: 'balls', kind: 'shareMinus', icon: '⚽',
-      es: n => [`Tiki reparte ${n.t} pelotas por igual en ${n.a} cestos. Luego saca ${n.c} pelotas del primer cesto para jugar.`, '¿Cuántas pelotas quedan en el primer cesto?', `Quedan ${n.r} pelotas en el primer cesto.`],
-      en: n => [`Tiki puts ${n.t} balls into ${n.a} baskets, the same number in each. Then Tiki takes ${n.c} balls out of the first basket to play.`, 'How many balls are left in the first basket?', `There are ${n.r} balls left in the first basket.`] }
+  /* The tale of the journey, in the order it is told. A chapter: { es, en, pages: [stories] } */
+  const CHAPTERS = [
+    { es: 'La gran tormenta', en: 'The great storm', pages: [
+      { id: 'songs', kind: 'times', icon: '⚡',
+        es: n => [`Llega una tormenta terrible a la isla de Pepa. Cada hora caen ${n.b} rayos.`, `¿Cuántos rayos caen en ${n.a} horas?`, `Caen ${n.r} rayos.`],
+        en: n => [`A terrible storm reaches Pepa's island. Lightning strikes ${n.b} times every hour.`, `How many times does lightning strike in ${n.a} hours?`, `Lightning strikes ${n.r} times.`] },
+      { id: 'beach', kind: 'sub', icon: '🌪️',
+        es: n => [`En los árboles de Pepa había ${n.x} nidos. El viento se lleva ${n.y}.`, '¿Cuántos nidos quedan en los árboles?', `Quedan ${n.r} nidos.`],
+        en: n => [`There were ${n.x} nests in Pepa's trees. The wind blows ${n.y} of them away.`, 'How many nests are left in the trees?', `There are ${n.r} nests left.`] },
+      { id: 'snack', kind: 'sub', icon: '🕯️',
+        es: n => [`Pepa había encendido ${n.x} farolillos. El viento apaga ${n.y}.`, '¿Cuántos farolillos siguen encendidos?', `Siguen encendidos ${n.r} farolillos.`],
+        en: n => [`Pepa had lit ${n.x} lanterns. The wind blows out ${n.y} of them.`, 'How many lanterns are still lit?', `${n.r} lanterns are still lit.`] },
+      { id: 'flight', kind: 'asMany', icon: '🍃',
+        es: n => [`El viento arrastra un nido ${n.b} metros. Otro nido llega a ${n.a} veces esa distancia.`, '¿Cuántos metros arrastra el viento al segundo nido?', `Lo arrastra ${n.r} metros.`],
+        en: n => [`The wind carries one nest ${n.b} meters away. It carries another one ${n.a} times as far.`, 'How many meters does the wind carry the second nest?', `It carries it ${n.r} meters.`] },
+      { id: 'boxes', kind: 'share', icon: '🌿',
+        es: n => [`Por la mañana, el viento se calma. Pepa recoge ${n.t} ramas caídas y hace ${n.a} montones iguales.`, '¿Cuántas ramas hay en cada montón?', `Hay ${n.r} ramas en cada montón.`],
+        en: n => [`In the morning the wind dies down. Pepa picks up ${n.t} fallen branches and makes ${n.a} equal piles.`, 'How many branches are in each pile?', `There are ${n.r} branches in each pile.`] },
+      { id: 'roses', kind: 'timesPlus', icon: '🔨',
+        es: n => [`Pepa arregla ${n.a} nidos rotos con ${n.b} ramitas cada uno, y todavía le sobran ${n.c} ramitas.`, '¿Cuántas ramitas tenía al empezar?', `Tenía ${n.r} ramitas.`],
+        en: n => [`Pepa mends ${n.a} broken nests with ${n.b} twigs each and still has ${n.c} twigs left over.`, 'How many twigs did she have at the start?', `She had ${n.r} twigs.`] },
+      { id: 'berries', kind: 'add', icon: '🔎',
+        es: n => [`¡No queda ningún loro! Pepa busca pistas y encuentra ${n.x} plumas en la playa. Entre las rocas encuentra otras ${n.y}.`, '¿Cuántas plumas encuentra en total?', `Encuentra ${n.r} plumas.`],
+        en: n => [`All the parrots are gone! Pepa looks for clues and finds ${n.x} feathers on the beach and ${n.y} among the rocks.`, 'How many feathers does she find altogether?', `She finds ${n.r} feathers.`] },
+      { id: 'bags', kind: 'group', icon: '🎒',
+        es: n => [`Pepa decide ir a buscarlos. Para el viaje guarda ${n.t} semillas en bolsitas de ${n.b}.`, '¿Cuántas bolsitas llena?', `Llena ${n.r} bolsitas.`],
+        en: n => [`Pepa decides to go and look for them. She packs ${n.t} seeds for the trip in little bags of ${n.b}.`, 'How many bags does she fill?', `She fills ${n.r} bags.`] },
+      { id: 'picnic', kind: 'timesMinus', icon: '🌰',
+        es: n => [`También prepara ${n.a} saquitos con ${n.b} nueces en cada uno. Antes de salir se come ${n.c} nueces.`, '¿Cuántas nueces le quedan para el viaje?', `Le quedan ${n.r} nueces.`],
+        en: n => [`She also packs ${n.a} pouches with ${n.b} nuts in each one. Before leaving, she eats ${n.c} nuts.`, 'How many nuts does she have left for the trip?', `She has ${n.r} nuts left.`] }
+    ] },
+    { es: 'Rumbo a las islas', en: 'Off to the islands', pages: [
+      { id: 'bookmark', kind: 'sub', icon: '🗺️',
+        es: n => [`Según el mapa, la primera isla está a ${n.x} kilómetros. Pepa ya ha volado ${n.y}.`, '¿Cuántos kilómetros le faltan?', `Le faltan ${n.r} kilómetros.`],
+        en: n => [`The map says the first island is ${n.x} kilometers away. Pepa has already flown ${n.y} of them.`, 'How many kilometers does she still have to fly?', `She still has ${n.r} kilometers to fly.`] },
+      { id: 'landing', kind: 'add', icon: '🌊',
+        es: n => [`En una roca del mar descansan ${n.x} gaviotas. Llegan otras ${n.y} para contarle a Pepa lo que han visto.`, '¿Cuántas gaviotas hay ahora en la roca?', `Ahora hay ${n.r} gaviotas.`],
+        en: n => [`${n.x} seagulls are resting on a rock in the sea. Another ${n.y} arrive to tell Pepa what they have seen.`, 'How many seagulls are on the rock now?', `There are ${n.r} seagulls now.`] },
+      { id: 'boats', kind: 'times', icon: '⛵',
+        es: n => [`Los pelícanos también quieren ayudar a buscar. Salen ${n.a} barcas, con ${n.b} pelícanos en cada una.`, '¿Cuántos pelícanos ayudan a Pepa?', `La ayudan ${n.r} pelícanos.`],
+        en: n => [`The pelicans want to help with the search. ${n.a} boats set sail with ${n.b} pelicans in each one.`, 'How many pelicans are helping Pepa?', `${n.r} pelicans are helping her.`] },
+      { id: 'laps', kind: 'times', icon: '🏝️',
+        es: n => [`¡Una isla! Pepa da vueltas a su alrededor para verla bien. En cada vuelta tarda ${n.b} minutos.`, `¿Cuántos minutos tarda en dar ${n.a} vueltas?`, `Tarda ${n.r} minutos.`],
+        en: n => [`An island! Pepa flies around it to take a good look. Each lap takes her ${n.b} minutes.`, `How many minutes do ${n.a} laps take?`, `They take ${n.r} minutes.`] },
+      { id: 'palms', kind: 'times', icon: '🐾',
+        es: n => [`En la arena hay ${n.a} rastros de loro. En cada rastro se ven ${n.b} huellas.`, '¿Cuántas huellas hay en total?', `Hay ${n.r} huellas.`],
+        en: n => [`There are ${n.a} parrot trails in the sand, with ${n.b} footprints in each trail.`, 'How many footprints are there altogether?', `There are ${n.r} footprints.`] },
+      { id: 'turtle', kind: 'asMany', icon: '🐢',
+        es: n => [`Las huellas llevan hasta una vieja tortuga. Pepa tiene ${n.b} años y la tortuga tiene ${n.a} veces esa edad.`, '¿Cuántos años tiene la tortuga?', `La tortuga tiene ${n.r} años.`],
+        en: n => [`The footprints lead to an old turtle. Pepa is ${n.b} years old, and the turtle is ${n.a} times as old.`, 'How old is the turtle?', `The turtle is ${n.r} years old.`] },
+      { id: 'savings', kind: 'timesMinus', icon: '🧭',
+        es: n => [`Pepa gana ${n.b} plumas en cada parada. Después de ${n.a} paradas, gasta ${n.c} plumas en una brújula.`, '¿Cuántas de esas plumas le quedan?', `Le quedan ${n.r} plumas.`],
+        en: n => [`Pepa earns ${n.b} feathers at every stop. After ${n.a} stops, she spends ${n.c} feathers on a compass.`, 'How many of those feathers does she have left?', `She has ${n.r} feathers left.`] },
+      { id: 'reading', kind: 'share', icon: '🌤️',
+        es: n => [`Con la brújula, Pepa vuela ${n.t} kilómetros en ${n.a} días. Todos los días vuela la misma distancia.`, '¿Cuántos kilómetros vuela cada día?', `Vuela ${n.r} kilómetros cada día.`],
+        en: n => [`With her compass, Pepa flies ${n.t} kilometers in ${n.a} days. She flies the same distance every day.`, 'How many kilometers does she fly each day?', `She flies ${n.r} kilometers each day.`] },
+      { id: 'bedtime', kind: 'group', icon: '☁️',
+        es: n => [`Una isla sigue escondida entre las nubes, a ${n.t} kilómetros. Pepa vuela ${n.b} kilómetros cada día.`, '¿Cuántos días tarda en llegar?', `Tarda ${n.r} días.`],
+        en: n => [`One island is still hidden in the clouds, ${n.t} kilometers away. Pepa flies ${n.b} kilometers every day.`, 'How many days does it take her to get there?', `It takes her ${n.r} days.`] },
+      { id: 'thickbook', kind: 'timesPlus', icon: '🌅',
+        es: n => [`Pepa va hacia la Bahía de los huevos y vuela ${n.b} kilómetros cada día. Después de ${n.a} días, le faltan ${n.c} kilómetros para llegar.`, '¿Cuántos kilómetros tiene el viaje entero?', `El viaje tiene ${n.r} kilómetros.`],
+        en: n => [`Pepa is heading for Egg bay and flies ${n.b} kilometers a day. After ${n.a} days, there are still ${n.c} kilometers to go.`, 'How many kilometers long is the whole trip?', `The trip is ${n.r} kilometers long.`] }
+    ] },
+    { es: 'La Bahía de los huevos', en: 'Egg bay', pages: [
+      { id: 'nests', kind: 'times', icon: '🥚',
+        es: n => [`¡Aquí están los nidos que se llevó el viento! Pepa encuentra ${n.a} nidos, con ${n.b} huevos en cada uno.`, '¿Cuántos huevos hay en total?', `Hay ${n.r} huevos en total.`],
+        en: n => [`Here are the nests the wind blew away! Pepa finds ${n.a} nests with ${n.b} eggs in each one.`, 'How many eggs are there altogether?', `There are ${n.r} eggs altogether.`] },
+      { id: 'pineapples', kind: 'sub', icon: '🍂',
+        es: n => [`Los huevos tienen frío y hay que taparlos con hojas. Coco trae ${n.x} hojas y Nube trae ${n.y}.`, '¿Cuántas hojas más trae Coco que Nube?', `Coco trae ${n.r} hojas más.`],
+        en: n => [`The eggs are cold and need a blanket of leaves. Coco brings ${n.x} leaves and Nube brings ${n.y}.`, 'How many more leaves does Coco bring than Nube?', `Coco brings ${n.r} more.`] },
+      { id: 'mangos', kind: 'share', icon: '🦢',
+        es: n => [`Un grupo de ${n.a} loros junta ${n.t} plumas suaves para los nidos. Todos traen las mismas.`, '¿Cuántas plumas trae cada loro?', `Cada loro trae ${n.r} plumas.`],
+        en: n => [`A group of ${n.a} parrots gathers ${n.t} soft feathers for the nests. They all bring the same number.`, 'How many feathers does each parrot bring?', `Each parrot brings ${n.r} feathers.`] },
+      { id: 'shellhunt', kind: 'asMany', icon: '🐚',
+        es: n => [`Hay más huevos escondidos en la arena. Kiwi encuentra ${n.b}. Pepa encuentra ${n.a} veces esa cantidad.`, '¿Cuántos huevos encuentra Pepa?', `Pepa encuentra ${n.r} huevos.`],
+        en: n => [`More eggs are hidden in the sand. Kiwi finds ${n.b}. Pepa finds ${n.a} times as many.`, 'How many eggs does Pepa find?', `Pepa finds ${n.r} eggs.`] },
+      { id: 'chocolate', kind: 'group', icon: '🧺',
+        es: n => [`Pepa ha reunido ${n.t} huevos perdidos. Los coloca en nidos nuevos, con ${n.b} huevos en cada nido.`, '¿Cuántos nidos necesita?', `Necesita ${n.r} nidos.`],
+        en: n => [`Pepa has gathered ${n.t} lost eggs. She puts them in new nests, with ${n.b} eggs in each nest.`, 'How many nests does she need?', `She needs ${n.r} nests.`] },
+      { id: 'fruit', kind: 'sumTimes', icon: '🎨',
+        es: n => [`¡Qué huevos tan bonitos! Hay ${n.a} nidos. En cada nido hay ${n.x} huevos amarillos y ${n.y} verdes.`, '¿Cuántos huevos hay en total?', `Hay ${n.r} huevos.`],
+        en: n => [`What pretty eggs! There are ${n.a} nests. Each nest has ${n.x} yellow eggs and ${n.y} green ones.`, 'How many eggs are there altogether?', `There are ${n.r} eggs.`] },
+      { id: 'candles', kind: 'timesMinus', icon: '🐣',
+        es: n => [`¡Crac! Hay ${n.a} nidos con ${n.b} huevos cada uno, y hoy se abren ${n.c} huevos.`, '¿Cuántos huevos quedan por abrirse?', `Quedan ${n.r} huevos por abrirse.`],
+        en: n => [`Crack! There are ${n.a} nests with ${n.b} eggs each, and today ${n.c} of the eggs hatch.`, 'How many eggs have not hatched yet?', `${n.r} eggs have not hatched yet.`] },
+      { id: 'seeds', kind: 'share', icon: '🌻',
+        es: n => [`Los recién nacidos tienen hambre. Pepa reparte ${n.t} semillas entre ${n.a} pollitos y todos reciben las mismas.`, '¿Cuántas semillas recibe cada pollito?', `Cada pollito recibe ${n.r} semillas.`],
+        en: n => [`The new chicks are hungry. Pepa shares ${n.t} seeds equally among ${n.a} chicks.`, 'How many seeds does each chick get?', `Each chick gets ${n.r} seeds.`] },
+      { id: 'together', kind: 'addShare', icon: '🤝',
+        es: n => [`¡Quieren más! Pepa trae ${n.x} semillas y Kiwi trae ${n.y}. Las juntan y las reparten por igual entre ${n.a} pollitos.`, '¿Cuántas semillas recibe cada pollito?', `Cada pollito recibe ${n.r} semillas.`],
+        en: n => [`They want more! Pepa brings ${n.x} seeds and Kiwi brings ${n.y}. They put them together and share them equally among ${n.a} chicks.`, 'How many seeds does each chick get?', `Each chick gets ${n.r} seeds.`] },
+      { id: 'lucky', kind: 'sharePlus', icon: '🐥',
+        es: n => [`Pepa reparte ${n.t} moras por igual entre ${n.a} pollitos. Después, cada pollito encuentra ${n.c} moras más sin ayuda.`, '¿Cuántas moras tiene ahora cada pollito?', `Cada pollito tiene ${n.r} moras.`],
+        en: n => [`Pepa shares ${n.t} blackberries equally among ${n.a} chicks. Then each chick finds ${n.c} more without any help.`, 'How many blackberries does each chick have now?', `Each chick has ${n.r} blackberries.`] }
+    ] },
+    { es: 'El acantilado, la laguna y el bosque', en: 'The cliff, the lagoon and the woods', pages: [
+      { id: 'plant', kind: 'asMany', icon: '⛰️',
+        es: n => [`Pepa llega al Acantilado del eco. La roca más baja mide ${n.b} metros. La más alta mide ${n.a} veces esa altura.`, '¿Cuántos metros mide la roca más alta?', `Mide ${n.r} metros.`],
+        en: n => [`Pepa reaches Echo cliff. The lowest rock is ${n.b} meters high. The highest one is ${n.a} times as high.`, 'How many meters high is the highest rock?', `It is ${n.r} meters high.`] },
+      { id: 'chairs', kind: 'share', icon: '📣',
+        es: n => [`Desde arriba, ${n.a} loros llaman a los que faltan. Entre todos gritan ${n.t} veces, y cada uno grita las mismas.`, '¿Cuántas veces grita cada loro?', `Cada loro grita ${n.r} veces.`],
+        en: n => [`From the top, ${n.a} parrots call out to the ones still missing. They call ${n.t} times in all, and each parrot calls the same number of times.`, 'How many times does each parrot call?', `Each parrot calls ${n.r} times.`] },
+      { id: 'sunflowers', kind: 'group', icon: '🐸',
+        es: n => [`¡Alguien contesta desde la Laguna del número perdido! Para cruzarla, Luna coloca ${n.t} piedras en filas de ${n.b}.`, '¿Cuántas filas de piedras hay?', `Hay ${n.r} filas.`],
+        en: n => [`Someone answers from Lost number lagoon! To get across, Luna lays ${n.t} stones in rows of ${n.b}.`, 'How many rows of stones are there?', `There are ${n.r} rows.`] },
+      { id: 'marbles', kind: 'add', icon: '🐟',
+        es: n => [`Los peces señalan el camino. Coco cuenta ${n.x} peces y Luna cuenta ${n.y} más que Coco.`, '¿Cuántos peces cuenta Luna?', `Luna cuenta ${n.r} peces.`],
+        en: n => [`The fish are showing the way. Coco counts ${n.x} fish, and Luna counts ${n.y} more than Coco.`, 'How many fish does Luna count?', `Luna counts ${n.r} fish.`] },
+      { id: 'garden', kind: 'times', icon: '🌳',
+        es: n => [`En el Bosque de los susurros, los árboles saben dónde hay loros. Pepa escucha a ${n.a} árboles, y cada uno le cuenta ${n.b} secretos.`, '¿Cuántos secretos escucha Pepa?', `Escucha ${n.r} secretos.`],
+        en: n => [`In the Whispering woods, the trees know where parrots hide. Pepa listens to ${n.a} trees, and each one tells her ${n.b} secrets.`, 'How many secrets does Pepa hear?', `She hears ${n.r} secrets.`] },
+      { id: 'butterflies', kind: 'sub', icon: '✨',
+        es: n => [`Se hace de noche. Para iluminar el bosque hacen falta ${n.x} luciérnagas y ya han llegado ${n.y}.`, '¿Cuántas luciérnagas faltan?', `Faltan ${n.r} luciérnagas.`],
+        en: n => [`Night is falling. It takes ${n.x} fireflies to light up the woods, and ${n.y} have already come.`, 'How many more fireflies are needed?', `${n.r} more fireflies are needed.`] },
+      { id: 'sleep', kind: 'share', icon: '🌙',
+        es: n => [`¡Allí están! Hay ${n.t} loros dormidos en ${n.a} ramas, y en todas las ramas hay los mismos.`, '¿Cuántos loros duermen en cada rama?', `En cada rama duermen ${n.r} loros.`],
+        en: n => [`There they are! ${n.t} parrots are asleep on ${n.a} branches, with the same number on every branch.`, 'How many parrots are asleep on each branch?', `${n.r} parrots are asleep on each branch.`] },
+      { id: 'gift', kind: 'add', icon: '💌',
+        es: n => [`Un pollito tiembla de frío. Nube le regala ${n.y} plumas y todavía le quedan ${n.x}.`, '¿Cuántas plumas tenía Nube antes de regalarlas?', `Tenía ${n.r} plumas.`],
+        en: n => [`One chick is shivering. Nube gives it ${n.y} feathers and still has ${n.x} left.`, 'How many feathers did Nube have before giving any away?', `Nube had ${n.r} feathers.`] },
+      { id: 'ripe', kind: 'subShare', icon: '🥭',
+        es: n => [`Coco recoge ${n.x} mangos para el desayuno, pero ${n.y} están verdes y los aparta. Reparte los demás por igual entre ${n.a} loros.`, '¿Cuántos mangos recibe cada loro?', `Cada loro recibe ${n.r} mangos.`],
+        en: n => [`Coco picks ${n.x} mangoes for breakfast, but ${n.y} are not ripe and are put aside. The others are shared equally among ${n.a} parrots.`, 'How many mangoes does each parrot get?', `Each parrot gets ${n.r} mangoes.`] },
+      { id: 'balls', kind: 'shareMinus', icon: '🍓',
+        es: n => [`Lima pone ${n.t} fresas en ${n.a} hojas, las mismas en cada una. Un pollito travieso se come ${n.c} fresas de la primera hoja.`, '¿Cuántas fresas quedan en la primera hoja?', `Quedan ${n.r} fresas en la primera hoja.`],
+        en: n => [`Lima puts ${n.t} strawberries on ${n.a} leaves, the same number on each. A cheeky chick eats ${n.c} strawberries from the first leaf.`, 'How many strawberries are left on the first leaf?', `There are ${n.r} strawberries left on the first leaf.`] },
+      { id: 'baskets', kind: 'timesPlus', icon: '🍌',
+        es: n => [`Hay que preparar la vuelta. Coco llena ${n.a} cestas con ${n.b} plátanos en cada una, y todavía le sobran ${n.c}.`, '¿Cuántos plátanos tiene Coco en total?', `Tiene ${n.r} plátanos.`],
+        en: n => [`It's time to get ready for the way back. Coco fills ${n.a} baskets with ${n.b} bananas each and still has ${n.c} left over.`, 'How many bananas does Coco have altogether?', `Coco has ${n.r} bananas.`] }
+    ] },
+    { es: 'El vuelo a casa', en: 'The flight home', pages: [
+      { id: 'juice', kind: 'group', icon: '🧣',
+        es: n => [`Entre las nubes hace frío. Una bufanda cuesta ${n.b} plumas y Tiki tiene ${n.t} plumas.`, '¿Cuántas bufandas puede comprar?', `Puede comprar ${n.r} bufandas.`],
+        en: n => [`It's cold up in the clouds. A scarf costs ${n.b} feathers, and Tiki has ${n.t} feathers.`, 'How many scarves can Tiki buy?', `Tiki can buy ${n.r} scarves.`] },
+      { id: 'crossing', kind: 'group', icon: '🦜',
+        es: n => [`¡A volar! Un grupo de ${n.t} loros sale en equipos de ${n.b}.`, '¿Cuántos equipos hay?', `Hay ${n.r} equipos.`],
+        en: n => [`Off they go! A group of ${n.t} parrots sets out in teams of ${n.b}.`, 'How many teams are there?', `There are ${n.r} teams.`] },
+      { id: 'cargo', kind: 'add', icon: '🚢',
+        es: n => [`Los huevos viajan en barco. Salen ${n.x} huevos de la bahía, y en la siguiente isla suben otros ${n.y}.`, '¿Cuántos huevos lleva ahora el barco?', `Lleva ${n.r} huevos.`],
+        en: n => [`The eggs travel by ship. It leaves the bay with ${n.x} eggs and picks up ${n.y} more at the next island.`, 'How many eggs is the ship carrying now?', `It is carrying ${n.r} eggs.`] },
+      { id: 'balloons', kind: 'sub', icon: '💨',
+        es: n => [`El viento sopla en contra. Hoy, Tiki ha volado ${n.x} kilómetros. Lima ha volado ${n.y} menos que Tiki.`, '¿Cuántos kilómetros ha volado Lima?', `Lima ha volado ${n.r} kilómetros.`],
+        en: n => [`The wind is blowing against them. Today Tiki has flown ${n.x} kilometers. Lima has flown ${n.y} fewer than Tiki.`, 'How many kilometers has Lima flown?', `Lima has flown ${n.r} kilometers.`] },
+      { id: 'concert', kind: 'timesPlus', icon: '🌟',
+        es: n => [`Pasan la noche en un faro. Cada cama cuesta ${n.b} plumas. Pepa paga ${n.a} camas y una sopa de ${n.c} plumas.`, '¿Cuántas plumas paga en total?', `Paga ${n.r} plumas.`],
+        en: n => [`They spend the night in a lighthouse. Each bed costs ${n.b} feathers. Pepa pays for ${n.a} beds, and a soup for ${n.c} feathers.`, 'How many feathers does she pay altogether?', `She pays ${n.r} feathers.`] },
+      { id: 'cookies', kind: 'times', icon: '⛈️',
+        es: n => [`¡Vuelve la tormenta! Para resistir el viento, los loros vuelan en ${n.a} filas, con ${n.b} loros en cada fila.`, '¿Cuántos loros vuelan juntos?', `Vuelan juntos ${n.r} loros.`],
+        en: n => [`The storm is back! To stand up to the wind, the parrots fly in ${n.a} rows, with ${n.b} parrots in each row.`, 'How many parrots are flying together?', `${n.r} parrots are flying together.`] },
+      { id: 'treats', kind: 'subShare', icon: '🌧️',
+        es: n => [`En el cielo hay ${n.x} nubes negras y Pepa aparta ${n.y}. Un grupo de ${n.a} loros aparta las demás, y todos apartan las mismas.`, '¿Cuántas nubes aparta cada loro del grupo?', `Cada loro aparta ${n.r} nubes.`],
+        en: n => [`There are ${n.x} black clouds in the sky, and Pepa pushes ${n.y} of them away. A group of ${n.a} parrots pushes away the rest, the same number each.`, 'How many clouds does each parrot in the group push away?', `Each parrot pushes away ${n.r} clouds.`] },
+      { id: 'icecream', kind: 'times', icon: '🌈',
+        es: n => [`¡Han vencido a la tormenta! Sale el arcoíris y Pepa invita a helados de mango. Cada helado cuesta ${n.b} plumas y compra ${n.a}.`, '¿Cuántas plumas paga Pepa?', `Paga ${n.r} plumas.`],
+        en: n => [`They have beaten the storm! A rainbow comes out, and Pepa treats her friends to mango ice cream. Each one costs ${n.b} feathers, and she buys ${n.a}.`, 'How many feathers does Pepa pay?', `She pays ${n.r} feathers.`] }
+    ] },
+    { es: 'La fiesta en la isla de Pepa', en: "The party on Pepa's island", pages: [
+      { id: 'lanterns', kind: 'times', icon: '🏮',
+        es: n => [`¡Por fin en casa! Esta noche hay fiesta. Nube cuelga farolillos en ${n.a} ramas del gran árbol, ${n.b} en cada rama.`, '¿Cuántos farolillos cuelga?', `Cuelga ${n.r} farolillos.`],
+        en: n => [`Home at last! Tonight there's a party. Nube hangs lanterns on ${n.a} branches of the big tree, ${n.b} on each branch.`, 'How many lanterns does Nube hang?', `Nube hangs ${n.r} lanterns.`] },
+      { id: 'bracelets', kind: 'share', icon: '🌺',
+        es: n => [`Luna adorna la isla. Usa ${n.t} flores para hacer ${n.a} guirnaldas iguales.`, '¿Cuántas flores lleva cada guirnalda?', `Cada guirnalda lleva ${n.r} flores.`],
+        en: n => [`Luna is decorating the island and uses ${n.t} flowers to make ${n.a} garlands that are all the same.`, 'How many flowers are on each garland?', `There are ${n.r} flowers on each garland.`] },
+      { id: 'crowns', kind: 'group', icon: '👑',
+        es: n => [`Los pollitos quieren coronas de margaritas. Para cada corona hacen falta ${n.b} margaritas, y Luna tiene ${n.t}.`, '¿Cuántas coronas puede hacer?', `Puede hacer ${n.r} coronas.`],
+        en: n => [`The chicks want daisy crowns. Each crown takes ${n.b} daisies, and Luna has ${n.t}.`, 'How many crowns can Luna make?', `Luna can make ${n.r} crowns.`] },
+      { id: 'pearls', kind: 'addShare', icon: '🏠',
+        es: n => [`Pepa trae ${n.x} conchas blancas y ${n.y} conchas rosas del viaje. Con todas adorna ${n.a} casitas, y pone las mismas en cada una.`, '¿Cuántas conchas lleva cada casita?', `Cada casita lleva ${n.r} conchas.`],
+        en: n => [`Pepa has brought back ${n.x} white shells and ${n.y} pink shells. She uses them all to decorate ${n.a} parrot houses, with the same number on each.`, 'How many shells are on each house?', `There are ${n.r} shells on each house.`] },
+      { id: 'bouquets', kind: 'sumTimes', icon: '💐',
+        es: n => [`Nube pone flores en ${n.a} mesas. En cada mesa pone ${n.x} flores rojas y ${n.y} flores amarillas.`, '¿Cuántas flores usa en total?', `Usa ${n.r} flores.`],
+        en: n => [`Nube puts flowers on ${n.a} tables. Each table gets ${n.x} red flowers and ${n.y} yellow flowers.`, 'How many flowers does Nube use altogether?', `Nube uses ${n.r} flowers.`] },
+      { id: 'bakery', kind: 'timesMinus', icon: '🍪',
+        es: n => [`Lima hornea ${n.a} bandejas de ${n.b} galletas. Los pollitos se comen ${n.c} galletas antes de que empiece la fiesta.`, '¿Cuántas galletas quedan para la fiesta?', `Quedan ${n.r} galletas.`],
+        en: n => [`Lima bakes ${n.a} trays of ${n.b} cookies. The chicks eat ${n.c} cookies before the party starts.`, 'How many cookies are left for the party?', `There are ${n.r} cookies left.`] },
+      { id: 'necklaces', kind: 'times', icon: '🎶',
+        es: n => [`Todos los nidos están llenos otra vez. Para celebrarlo, ${n.a} loros cantan por turnos bajo las estrellas, ${n.b} canciones cada uno.`, '¿Cuántas canciones se oyen esa noche?', `Se oyen ${n.r} canciones.`],
+        en: n => [`Every nest is full again. To celebrate, ${n.a} parrots take turns singing under the stars, ${n.b} songs each.`, 'How many songs are sung that night?', `${n.r} songs are sung that night.`] }
+    ] }
   ];
-
+  const STORIES = CHAPTERS.flatMap((c, chapter) => c.pages.map(s => ({ ...s, chapter })));
   /* ---------- numbers ---------- */
   const between = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
   // for adding and taking away: often two numbers that could also be multiplied or divided, so the
@@ -314,14 +310,21 @@ window.Stories = (() => {
   }
 
   /* ---------- what the player has done, kept in this browser only ----------
-     book: { story id: times solved }   recent: the last stories told, so they do not come back soon
+     book: { story id: times solved }   told: { story id: its numbers when last solved }
+     recent: the last stories told, so they do not come back soon
      level: 1 to 3, how much of a round is two-step stories. It follows how she does and is never shown. */
   const KEY = MP.STORIES_KEY, RECENT = 30;
-  const EMPTY = () => ({ book: {}, recent: [], level: 1, rounds: 0 });
+  const EMPTY = () => ({ book: {}, told: {}, recent: [], level: 1, rounds: 0 });
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.book) return { ...EMPTY(), ...s }; } catch (e) {} return EMPTY(); }
   function change(fn) { const s = load(); fn(s); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} return s; }
   /* Adds a solved story to the storybook. Returns true the first time. */
-  function solved(id) { let first; change(s => { first = !s.book[id]; s.book[id] = (s.book[id] || 0) + 1; }); return first; }
+  function solved({ id, n }) { let first; change(s => { first = !s.book[id]; s.book[id] = (s.book[id] || 0) + 1; s.told[id] = n; }); return first; }
+  /* The storybook, as chapters: [{ es, en, pages: [{ id, icon, n }] }], n = null for a page still to find. */
+  function book() {
+    // pages found before their numbers were kept get some now
+    const { book, told } = change(s => STORIES.forEach(({ id, kind }) => { if (s.book[id] && !s.told[id]) s.told[id] = KINDS[kind].numbers(4, 6); }));
+    return CHAPTERS.map(c => ({ es: c.es, en: c.en, pages: c.pages.map(({ id, icon }) => ({ id, icon, n: book[id] ? told[id] : null })) }));
+  }
   /* Ends a round: `good` of `all` stories were right at the first try. */
   function roundDone(good, all) {
     change(s => { s.rounds++; s.level = Math.max(1, Math.min(3, s.level + (good >= all - 1 ? 1 : good <= all / 3 ? -1 : 0))); });
@@ -344,15 +347,16 @@ window.Stories = (() => {
     const rank = f => first.includes(f.key) ? 0 : 1;
     return MP.shuffle([...new Set([...pool, ...all.filter(f => !rank(f))])]).sort((x, y) => rank(x) - rank(y)).map(f => Math.random() < .5 ? [f.a, f.b] : [f.b, f.a]);
   }
-  /* Picks `count` different stories: [{ id, kind, icon, n }] */
+  const place = ({ id }) => STORIES.findIndex(s => s.id === id);
+  /* Picks `count` different stories, in the order of the tale: [{ id, kind, icon, n }] */
   function choose(count, first = []) {
     const { book, recent, level } = load(), pairs = factors(first), used = new Set();
-    const [easy, ...others] = PLANS[level], plan = [easy, ...MP.shuffle([...others])];
+    const plan = PLANS[level];
     const stories = times(count, (_, i) => {
       const kinds = plan[i % plan.length];
-      // the ones told longest ago, and among those never told, the ones not in the storybook
+      // the tale goes on: first the ones not told lately, among them those not in the storybook, in their order
       const age = s => recent.indexOf(s.id);
-      const [story] = MP.shuffle(STORIES.filter(s => kinds.includes(s.kind) && !used.has(s.id))).sort((x, y) => age(x) - age(y) || !!book[x.id] - !!book[y.id]);
+      const [story] = STORIES.filter(s => kinds.includes(s.kind) && !used.has(s.id)).sort((x, y) => age(x) - age(y) || !!book[x.id] - !!book[y.id]);
       used.add(story.id);
       const { minA = 2, minB = 2, numbers } = KINDS[story.kind];
       const fits = ([a, b]) => a >= minA && b >= minB;
@@ -361,14 +365,15 @@ window.Stories = (() => {
       if (!pair || !(fits(pair) || fits([pair[1], pair[0]]))) pair = [4, 5];
       if (!fits(pair)) pair = [pair[1], pair[0]];
       return { id: story.id, kind: story.kind, icon: story.icon, n: numbers(...pair) };
-    });
+    }).sort((x, y) => place(x) - place(y));
     change(s => { s.recent = [...s.recent.filter(id => !used.has(id)), ...used].slice(-RECENT); });
     return stories;
   }
 
   const byId = Object.fromEntries(STORIES.map(s => [s.id, s]));
   return {
-    KINDS, STORIES, choose, solved, roundDone, load, workOut, result, wrongCalcs,
+    KINDS, STORIES, choose, solved, book, roundDone, load, workOut, result, wrongCalcs,
+    chapter: ({ id }, lang) => CHAPTERS[byId[id].chapter][lang],
     /* { story, question, answer } in the given language */
     tell: ({ id, n }, lang) => { const [story, question, answer] = byId[id][lang](n); return { story, question, answer }; },
     steps: ({ kind, n }) => KINDS[kind].steps(n),

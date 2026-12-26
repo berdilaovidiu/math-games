@@ -127,7 +127,7 @@ window.StoryRound = (() => {
         <div class="slots" aria-hidden="true"></div>
         <div class="qmeta"><span class="qcount"></span><button class="pause"></button></div>
         ${UI.perch()}
-        <div class="story"><span class="pic" aria-hidden="true"></span><p class="told"></p><p class="asked"></p></div>
+        <div class="story"><p class="chapter"></p><span class="pic" aria-hidden="true"></span><p class="told"></p><p class="asked"></p></div>
         <div class="help" aria-live="polite"></div>
         <div class="answer"></div>
       </div>
@@ -153,6 +153,7 @@ window.StoryRound = (() => {
       el('.rest h2').textContent = card.title; el('.rest p').textContent = card.text;
       el('.rest .cta').textContent = card.go; el('.rest .ghost').textContent = t.storyLeave;
       el('.pic').textContent = story.icon;
+      el('.chapter').textContent = Stories.chapter(story, lang());
       el('.told').textContent = words.story;
       el('.asked').textContent = phase === 'told' ? words.answer : words.question;
       el('.asked').classList.toggle('good', phase === 'told');
@@ -241,7 +242,7 @@ window.StoryRound = (() => {
     function finish(words) {
       const story = now();
       MP.addFeathers(Math.max(0, (how === 'shown' ? FEATHERS_SHOWN : FEATHERS) - earned));
-      if (how !== 'shown') Stories.solved(story.id);
+      if (how !== 'shown') Stories.solved(story);
       answers.push({ story, how });
       phase = 'told'; input = ''; note = words || null; cards = [];
       sfx.chirp(); cheer(host); say(host, how === 'first' ? any(T().storyYes) : T().together, 1800);

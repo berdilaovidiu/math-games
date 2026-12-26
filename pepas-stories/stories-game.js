@@ -7,18 +7,18 @@
   UI.addTexts({
     en: {
       title: "Pepa's Stories", heading: "Pepa's Stories", hello: 'Shall we read one?',
-      intro: 'Every little story hides a calculation. Read it, find it and work it out. Take all the time you like.',
+      intro: 'A storm blew the parrots away. Follow Pepa\'s journey page by page: every page hides a calculation. Take all the time you like.',
       start: 'Play', again: 'More stories', back: 'Back to start', journey: "Pepa's journey", collection: 'My parrots', allGames: 'All the games',
-      book: 'My storybook', pages: (n, all) => `${n} of ${all} pages`, bookText: 'Every story you solve adds a page to the book, with help or without.', bookFull: 'The whole book is yours!', page: 'Page found', noPage: 'Page still to find',
+      book: 'My storybook', pages: (n, all) => `${n} of ${all} pages`, bookText: 'Every story you solve adds a page to the book, with help or without.', bookFull: 'The whole book is yours!', missing: n => `${n} ${n === 1 ? 'page' : 'pages'} still to find`,
       done: 'Five stories read!', cheer: n => n === ROUND ? 'All by yourself! Wow!' : n >= 3 ? 'Great reading!' : 'Good thinking!',
       solved: n => `${n} solved`, earned: n => `+${n} feathers`, newPages: n => `${n} new ${n === 1 ? 'page' : 'pages'} in your storybook`,
       yourStories: 'Your stories', withHelp: 'with a little help', newParrots: 'Now flying with you', newChicks: 'New chicks', lookAgain: 'Coming back soon'
     },
     es: {
       title: 'Los problemas de Pepa', heading: 'Los problemas de Pepa', hello: '¿Leemos una?',
-      intro: 'Cada historia esconde una operación. Léela, descúbrela y resuélvela. Tómate todo el tiempo que quieras.',
+      intro: 'Una tormenta se llevó a los loros. Sigue el viaje de Pepa página a página: cada una esconde una operación. Sin prisa.',
       start: 'Jugar', again: 'Más historias', back: 'Volver al inicio', journey: 'El viaje de Pepa', collection: 'Mis loros', allGames: 'Todos los juegos',
-      book: 'Mi libro de historias', pages: (n, all) => `${n} de ${all} páginas`, bookText: 'Cada historia que resuelves añade una página al libro, con ayuda o sin ella.', bookFull: '¡Ya tienes el libro entero!', page: 'Página encontrada', noPage: 'Página por encontrar',
+      book: 'Mi libro de historias', pages: (n, all) => `${n} de ${all} páginas`, bookText: 'Cada historia que resuelves añade una página al libro, con ayuda o sin ella.', bookFull: '¡Ya tienes el libro entero!', missing: n => n === 1 ? 'Falta una página' : `Faltan ${n} páginas`,
       done: '¡Cinco historias leídas!', cheer: n => n === ROUND ? '¡Todas sin ayuda! ¡Hala!' : n >= 3 ? '¡Qué bien lees!' : '¡Bien pensado!',
       solved: n => `${n} ${n === 1 ? 'resuelta' : 'resueltas'}`, earned: n => `+${n} plumas`, newPages: n => n === 1 ? 'Una página nueva en tu libro' : `${n} páginas nuevas en tu libro`,
       yourStories: 'Tus historias', withHelp: 'con un poco de ayuda', newParrots: 'Ahora vuelan contigo', newChicks: 'Pollitos nuevos', lookAgain: 'Volverán pronto'
@@ -82,12 +82,25 @@
   }
 
   function paintBook() {
-    const t = T(), { book } = Stories.load(), n = pages(), all = Stories.STORIES.length;
+    const t = T(), n = pages(), all = Stories.STORIES.length, lang = document.documentElement.lang;
+    // found pages can be read; the missing ones between them share one line
+    const chapter = c => {
+      const rows = []; let gap = 0;
+      const close = () => { if (gap) rows.push(`<li class="lost">${t.missing(gap)}</li>`); gap = 0; };
+      c.pages.forEach(p => {
+        if (!p.n) { gap++; return; }
+        close();
+        const { story, answer } = Stories.tell(p, lang);
+        rows.push(`<li class="found"><span class="pic" aria-hidden="true">${p.icon}</span><span>${story} <b>${answer}</b></span></li>`);
+      });
+      close();
+      return `<h2 class="group">${c[lang]}<span>${c.pages.filter(p => p.n).length}/${c.pages.length}</span></h2><ol class="pages">${rows.join('')}</ol>`;
+    };
     $('book').innerHTML = `<div class="res-title">${t.book}</div>
       <p class="compare">${n === all ? t.bookFull : t.pages(n, all)}</p>
       <div class="meter"><i style="width:${n / all * 100}%"></i></div>
       <p class="compare">${t.bookText}</p>
-      <ul class="pages">${Stories.STORIES.map(s => book[s.id] ? `<li class="found" role="img" aria-label="${t.page}">${s.icon}</li>` : `<li role="img" aria-label="${t.noPage}">?</li>`).join('')}</ul>
+      ${Stories.book().map(chapter).join('')}
       <div class="actions"><button class="cta" data-act="again">${n ? t.again : t.start}</button><button class="ghost" data-act="home">${t.back}</button></div>`;
   }
 
