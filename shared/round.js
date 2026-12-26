@@ -100,9 +100,10 @@ window.Round = (() => {
        missing  true to ask for the second number (6 × ? = 42) instead of the result
        ready    () => ({ title, text, go }), the words of the first card, when not the usual ones
        timed    false when nobody will see speeds, so no question is called a warm-up
+       onAnswer (key, correct), called as each answer is given, retries included
        onDone   ({ answers, score, news }) answers in the order given, news = facts that reached a new stage
        onLeave  the player chose to stop; every answer given so far is already recorded */
-  function play(host, { kind, facts, missing = false, ready, timed: showWarmUp = true, onDone, onLeave }) {
+  function play(host, { kind, facts, missing = false, ready, timed: showWarmUp = true, onAnswer, onDone, onLeave }) {
     const typing = kind === 'type', total = facts.length;
     // A missed egg goes back into the queue with tries + 1. held: hidden by a pause, so not timed.
     // extra: stands in when the last question is paused; it does not count in the score.
@@ -218,6 +219,7 @@ window.Round = (() => {
       const ms = q.held || q.extra || !answers.length ? null : Math.round(performance.now() - since);
       const fact = MP.record(q.a, q.b, typing, correct, missing);
       if (fact.isNew) news.push(fact.key);
+      if (onAnswer) onAnswer(fact.key, correct);
       if (!q.extra) {
         q.slot ??= answers.length;
         slots[q.slot] = correct ? 'right' : 'missed';
