@@ -8,7 +8,7 @@
     en: {
       title: "Pepa's Stories", heading: "Pepa's Stories", hello: 'Shall we read one?',
       intro: 'A storm blew the parrots away. Follow Pepa\'s journey page by page: every page hides a calculation. Take all the time you like.',
-      start: 'Play', again: 'More stories', back: 'Back to start', journey: "Pepa's journey", collection: 'My parrots', allGames: 'All the games',
+      start: 'Play', again: 'More stories', back: 'Back to start', journey: "Pepa's journey", collection: 'My parrots',
       book: 'My storybook', pages: (n, all) => `${n} of ${all} pages`, bookText: 'Every story you solve adds a page to the book, with help or without.', bookFull: 'The whole book is yours!', missing: n => `${n} ${n === 1 ? 'page' : 'pages'} still to find`,
       done: 'Five stories read!', cheer: n => n === ROUND ? 'All by yourself! Wow!' : n >= 3 ? 'Great reading!' : 'Good thinking!',
       solved: n => `${n} solved`, earned: n => `+${n} feathers`, newPages: n => `${n} new ${n === 1 ? 'page' : 'pages'} in your storybook`,
@@ -17,7 +17,7 @@
     es: {
       title: 'Los problemas de Pepa', heading: 'Los problemas de Pepa', hello: '¿Leemos una?',
       intro: 'Una tormenta se llevó a los loros. Sigue el viaje de Pepa página a página: cada una esconde una operación. Sin prisa.',
-      start: 'Jugar', again: 'Más historias', back: 'Volver al inicio', journey: 'El viaje de Pepa', collection: 'Mis loros', allGames: 'Todos los juegos',
+      start: 'Jugar', again: 'Más historias', back: 'Volver al inicio', journey: 'El viaje de Pepa', collection: 'Mis loros',
       book: 'Mi libro de historias', pages: (n, all) => `${n} de ${all} páginas`, bookText: 'Cada historia que resuelves añade una página al libro, con ayuda o sin ella.', bookFull: '¡Ya tienes el libro entero!', missing: n => n === 1 ? 'Falta una página' : `Faltan ${n} páginas`,
       done: '¡Cinco historias leídas!', cheer: n => n === ROUND ? '¡Todas sin ayuda! ¡Hala!' : n >= 3 ? '¡Qué bien lees!' : '¡Bien pensado!',
       solved: n => `${n} ${n === 1 ? 'resuelta' : 'resueltas'}`, earned: n => `+${n} plumas`, newPages: n => n === 1 ? 'Una página nueva en tu libro' : `${n} páginas nuevas en tu libro`,
@@ -35,7 +35,7 @@
         <button class="dare" id="bookBtn"></button>
         <a class="ghost" href="../journey/index.html" data-t="journey"></a>
         <a class="ghost" href="../journey/index.html#parrots" data-t="collection"></a>
-        <a class="ghost" href="../index.html" data-t="allGames"></a>
+        <a class="ghost" href="../index.html" data-home data-t="allGames"></a>
       </div>
     </section>
     <section class="screen" id="play"></section>
@@ -46,12 +46,12 @@
   let view = null; // what the results show, so they can be drawn again in the other language
 
   function paintHome() { $('bookBtn').textContent = `📖 ${T().book}: ${T().pages(pages(), Stories.STORIES.length)}`; }
-  function goHome() { paintHome(); UI.show('home'); setTimeout(() => cheer($('home'), false), 100); }
+  function goHome() { StoryRound.stop(); paintHome(); UI.show('home'); setTimeout(() => cheer($('home'), false), 100); }
 
   function newRound() {
     const had = pages();
     StoryRound.play($('play'), {
-      stories: Stories.choose(ROUND), onLeave: goHome,
+      stories: Stories.choose(ROUND), onLeave: UI.toStart,
       onDone: result => {
         view = { ...result, newPages: pages() - had };
         paintResults(); UI.show('results');
@@ -104,11 +104,12 @@
       <div class="actions"><button class="cta" data-act="again">${n ? t.again : t.start}</button><button class="ghost" data-act="home">${t.back}</button></div>`;
   }
 
-  const ACTIONS = { again: newRound, home: goHome, book: () => { paintBook(); UI.show('book'); } };
+  const ACTIONS = { again: newRound, home: UI.toStart, book: () => { paintBook(); UI.show('book'); } };
   document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](); });
   $('startBtn').onclick = newRound;
   $('bookBtn').onclick = ACTIONS.book;
   UI.onLang(() => { paintHome(); if (UI.showing('results')) paintResults(); if (UI.showing('book')) paintBook(); });
   UI.applyLang();
+  UI.startScreen(['home'], goHome);
   setTimeout(() => { if (UI.showing('home')) { cheer($('home'), false); say($('home'), T().hello, 2200); } }, 400);
 })();

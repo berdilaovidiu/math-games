@@ -297,5 +297,8 @@ window.StoryRound = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden && live) live.pause(); });
   UI.onLang(() => { if (live) live.paint(); });
 
-  return { play, solvedLine };
+  /* Drops the round being played, if any. Every story finished is already kept. */
+  function stop() { live = null; }
+
+  return { play, stop, solvedLine };
 })();

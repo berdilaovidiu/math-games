@@ -106,6 +106,8 @@
   /* ---------- screens ---------- */
   UI.build(['welcome', 'map', 'island', 'play', 'landing', 'parrots', 'home'].map(id => `<section class="screen" id="${id}"></section>`).join(''));
   document.body.insertAdjacentHTML('beforeend', '<dialog class="ask" id="ask"></dialog>');
+  // another game sent the player here just to see the parrots, so the way back is to that game
+  let visiting = location.hash === '#parrots' && UI.cameFrom.startsWith(UI.HOME) && ![UI.HOME, UI.HOME + 'index.html'].includes(UI.cameFrom);
   let view = { id: 'map' }; // what is on the screen, so it can be drawn again in the other language
   const PAINT = {};
   function paint() { if (view.id !== 'play') PAINT[view.id](); }
@@ -156,7 +158,7 @@
       <div class="links">
         ${button('', 'parrots', drawParrot('7x7') + t.parrots)}${button('', 'home', HOME_ISLE + t.homeIsland)}
       </div>
-      <a class="ghost" href="../index.html">${t.allGames}</a>`;
+      <a class="ghost" href="../index.html" data-home>${t.allGames}</a>`;
   };
   function dots() {
     const { stop, resting } = state.trip;
@@ -192,7 +194,7 @@
     const id = STOPS[state.trip.stop].id;
     return id === 'calm' && !state.trip.branch && current() && stormOpen(current()) ? 'storm' : id;
   }
-  const backToMap = () => open('map');
+  const backToMap = UI.toStart;
   function fly() {
     const { trip } = state;
     if (trip.resting) { trip.resting = false; save(); }
@@ -290,7 +292,7 @@
       <div class="bigstats">${groups.map(([word, n]) => `<div class="stat" style="min-width:84px"><b>${n}</b><small>${word}</small></div>`).join('')}</div>
       <p class="lead">${t.legend}</p>
       ${ISLANDS.map(i => `<h2 class="group">${t.island(i.table)}<span>${i.keys.filter(k => atHome(k) || all[k].stage === MP.PARROT).length}/${i.keys.length}</span></h2><ul class="flock">${parrotCells(i.keys, all)}</ul>`).join('')}
-      <div class="actions">${button('cta', 'map', t.map)}</div>`;
+      <div class="actions">${visiting ? button('cta', 'game', t.backToGame) + button('ghost', 'map', t.journeyTitle) : button('cta', 'map', t.map)}</div>`;
   };
   function ask(html) { $('ask').innerHTML = html; $('ask').showModal(); }
   function showParrot(key) {
@@ -370,9 +372,9 @@
 
   /* ---------- wiring ---------- */
   const ACTIONS = {
-    begin: () => { state.welcomed = true; save(); open('map'); },
+    begin: () => { state.welcomed = true; save(); backToMap(); },
     map: backToMap, parrots: () => open('parrots'), home: () => open('home'),
-    fly, another: fly,
+    fly, another: fly, game: () => UI.leaveTo(UI.cameFrom),
     island: el => open('island', { table: Number(el.dataset.table) }),
     storm: () => storm(ISLANDS.find(i => i.table === view.table), false),
     parrot: el => showParrot(el.dataset.key), item: el => pickItem(el.dataset.id), buy: el => buy(el.dataset.id), close: () => $('ask').close()
@@ -380,7 +382,13 @@
   document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) ACTIONS[el.dataset.act](el); });
 
   UI.onLang(paint);
-  view = { id: !state.welcomed ? 'welcome' : location.hash === '#parrots' ? 'parrots' : 'map' };
+  const startId = () => state.welcomed ? 'map' : 'welcome';
+  view = { id: location.hash === '#parrots' ? 'parrots' : startId() };
   UI.show(view.id);
   UI.applyLang();
+  UI.startScreen(['map', 'welcome'], () => {
+    Round.stop(); StoryRound.stop(); visiting = false;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search); // so a reload stays on the map
+    open(startId());
+  });
 })();
