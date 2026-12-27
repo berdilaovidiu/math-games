@@ -47,6 +47,8 @@ Each chick carries five multiplications of its own, one of them from the table o
 
 A chick moves on when its five have been answered right in that chapter: recognised (egg), as a missing number (food), typed (feathers) and typed among those of its siblings (first flight). Progress is saved with every answer. Chicks never get sick, sad or hungry while the player is away. The facts about budgies are true ones.
 
+Speed is shown after a round only when the player asks for it, next to earlier rounds of the same kind.
+
 ## Adding a game
 
 1. Put the game in its own folder, with an `index.html` inside.

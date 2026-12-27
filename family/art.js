@@ -1,20 +1,19 @@
 /* The drawings of Curry and Sara's family: the budgies, their chicks at every age, the cage and what hangs in it. */
 window.FamilyArt = (() => {
-  /* How the two parents look. Both are yellow-faced; what tells them apart is the wings and the cere, the patch
-     above the beak: blue in most adult males, brown in most adult females. Which look is Curry's and which
-     is Sara's is chosen in the game, so the cere belongs to the bird and the feathers to the look. */
-  const LOOKS = {
-    yellow: { body: '#F4DC4E', belly: '#E3E27A', face: '#FFD21F', wing: '#F0E07A', mark: '#D9CBA6', pattern: 'plain', cheek: '#A9A0D6', tail: '#D8DCCB', spots: false },
-    green: { body: '#BFD98A', belly: '#CFE3A0', face: '#FFD93B', wing: '#DDE3A2', mark: '#3E3A34', pattern: 'bars', cheek: '#6C5BA8', tail: '#3F8073', spots: true }
-  };
+  /* The two parents: the same green, with a yellow head. Sara's belly is blueish. The cere, the patch above the beak,
+     is blue in most adult males and brown in most adult females. */
+  const GREEN = { body: '#A9CF72', belly: '#C6E09A', face: '#FFD93B', wing: '#DDE3A2', mark: '#3E3A34', pattern: 'bars', cheek: '#6C5BA8', tail: '#3F8073', spots: true };
   const CERE = { male: '#4E86D8', female: '#A8714A', young: '#D9B6D6' };
+  const BEAK = ['#D3C4BC', '#9C8A84']; // the chicks have no yellow anywhere, unless it is their colour
 
-  /* What a chick can look like. Real budgies come in all of these but the pink. */
+  /* What a chick can look like: one colour all over, as [feathers, a lighter shade, a darker one]. The first eight are
+     colours of real budgies, more or less. */
   const BODIES = {
-    green: ['#7CC65A', '#A6DC84', '#2F7D6B'], yellow: ['#F7D84A', '#FBE98C', '#E3E0C8'], sky: ['#7CC4F2', '#ABDCFA', '#2F5FA8'], cobalt: ['#5B84E0', '#8BA8F0', '#2B3F93'],
-    violet: ['#9A7BE0', '#BBA3F0', '#4B359C'], turquoise: ['#4FC9BE', '#8AE0D6', '#1F7F8C'], white: ['#F3F3FA', '#FFFFFF', '#C9CCE0'], pink: ['#FF9CC2', '#FFC3DA', '#C9588F']
+    green: ['#7CC65A', '#A6DC84', '#2F7D4B'], yellow: ['#F7D84A', '#FBE98C', '#B98A1E'], sky: ['#7CC4F2', '#ABDCFA', '#2F5FA8'], cobalt: ['#5B84E0', '#8BA8F0', '#2B3F93'],
+    violet: ['#9A7BE0', '#BBA3F0', '#4B359C'], turquoise: ['#4FC9BE', '#8AE0D6', '#1F7F8C'], white: ['#F3F3FA', '#FFFFFF', '#8D92B5'], grey: ['#A9B0BF', '#CCD2DD', '#565E72'],
+    red: ['#EF4B4B', '#FA8480', '#96202C'], orange: ['#FF8A2B', '#FFB273', '#B34E0C'], peach: ['#FFB59A', '#FFD3C2', '#CC6F52'], pink: ['#FF9CC2', '#FFC3DA', '#C9588F'],
+    fuchsia: ['#E83F9B', '#F583BE', '#8F1B62'], mint: ['#A5EBCB', '#CFF6E3', '#3F9C79'], brown: ['#A8714A', '#C99A76', '#5E3A22'], black: ['#3F3C4C', '#615D72', '#A5A1BA']
   };
-  const FACES = { yellow: '#FFDB3D', white: '#FFFFFF' };
   const PATTERNS = ['bars', 'spots', 'plain'];
 
   const MARKS = {
@@ -26,7 +25,7 @@ window.FamilyArt = (() => {
   const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2B1B2E"/><circle cx="${x + r * .35}" cy="${y - r * .35}" r="${r * .32}" fill="#fff"/>`;
 
   /* A grown budgie, 140 × 180, looking right. `young` has the bars that reach the forehead before the first moult. */
-  function budgie({ body, belly, face, wing, mark, pattern, cheek, tail, spots, cere, young }) {
+  function budgie({ body, belly, face, wing, mark, pattern, cheek, tail, spots, cere, young, beak = ['#E9B44C', '#B98427'], ring }) {
     return `<path d="M50 128 L34 176 L46 179 L60 138Z" fill="${tail}"/><path d="M58 132 L48 179 L59 178 L70 138Z" fill="${tail}" opacity=".75"/>
       <path d="M44 84 C40 108 44 134 60 146 C76 154 96 146 101 124 C106 104 102 84 98 70 L50 62Z" fill="${body}"/>
       <path d="M72 92 C66 112 68 136 78 146 C92 146 100 134 102 116 C104 100 101 88 99 78Z" fill="${belly}"/>
@@ -39,20 +38,22 @@ window.FamilyArt = (() => {
         ${pattern === 'plain' ? '' : `<path d="M49 44 q5 3 10 1 M46 54 q6 3 12 1 M46 64 q6 3 12 1 M49 74 q5 3 10 1" stroke="${mark}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".6"/>`}
         <ellipse cx="78" cy="72" rx="7.5" ry="5.5" fill="${cheek}" transform="rotate(24 78 72)"/>
         ${spots ? `<g fill="#2B2620"><circle cx="86" cy="84" r="3.4"/><circle cx="95" cy="80" r="3.2"/><circle cx="102" cy="73" r="2.8"/></g>` : ''}
-        ${eye(86, 45, 7)}<ellipse class="eye-lid" cx="86" cy="45" rx="8.5" ry="8.5" fill="${face}" style="transform:scaleY(0);transform-origin:86px 45px"/>
-        <path d="M101 52 C114 50 119 60 112 74 C107 72 101 66 100 58Z" fill="#E9B44C"/><path d="M103 66 C107 68 109 71 111 74" stroke="#B98427" stroke-width="2" fill="none"/>
+        ${ring ? '<circle cx="86" cy="45" r="9.5" fill="#fff"/>' : ''}${eye(86, 45, 7)}<ellipse class="eye-lid" cx="86" cy="45" rx="8.5" ry="8.5" fill="${face}" style="transform:scaleY(0);transform-origin:86px 45px"/>
+        <path d="M101 52 C114 50 119 60 112 74 C107 72 101 66 100 58Z" fill="${beak[0]}"/><path d="M103 66 C107 68 109 71 111 74" stroke="${beak[1]}" stroke-width="2" fill="none"/>
         <path d="M99 46 C104 40 113 42 114 50 C112 56 103 57 99 53Z" fill="${cere}"/><circle cx="108" cy="49" r="1.7" fill="#3B2A33" opacity=".7"/>
       </g>`;
   }
-  const looks = c => ({ body: BODIES[c.body][0], belly: BODIES[c.body][1], tail: BODIES[c.body][2], face: FACES[c.face], wing: c.pattern === 'plain' ? BODIES[c.body][1] : FACES[c.face],
-    mark: c.pattern === 'plain' ? BODIES[c.body][2] : '#3E3A44', pattern: c.pattern, cheek: '#6C5BD0', spots: c.pattern !== 'plain', cere: CERE[c.sex] });
+  const looks = c => {
+    const [body, light, dark] = BODIES[c.body];
+    return { body, belly: light, face: body, wing: light, mark: dark, tail: dark, cheek: dark, pattern: c.pattern, cere: CERE[c.sex], beak: BEAK, ring: true };
+  };
 
   /* A chick just out of the egg: pink, blind and with a little fluff. The fluff already hints at its colour. */
   const newborn = c => `<ellipse cx="70" cy="142" rx="36" ry="26" fill="#FFC2B8"/><circle cx="76" cy="96" r="30" fill="#FFCFC6"/>
       <g fill="${BODIES[c.body][1]}"><circle cx="46" cy="126" r="9"/><circle cx="58" cy="120" r="8"/><circle cx="40" cy="138" r="8"/><circle cx="60" cy="68" r="6"/><circle cx="70" cy="64" r="7"/><circle cx="80" cy="66" r="5"/></g>
       <path d="M36 142 q-12 2 -14 12 q12 4 20 -4Z" fill="#FFB0A6"/>
       <g fill="none" stroke="#B0707A" stroke-width="3.5" stroke-linecap="round"><path d="M74 94 q6 6 12 0"/></g><circle cx="82" cy="106" r="5" fill="#FF9E9E" opacity=".7"/>
-      <path d="M98 94 C112 90 116 100 108 110 C102 110 97 104 98 94Z" fill="#F3BE72"/><path d="M50 166 q-6 4 -10 3 M86 166 q6 4 10 3" stroke="#E79A95" stroke-width="5" stroke-linecap="round"/>`;
+      <path d="M98 94 C112 90 116 100 108 110 C102 110 97 104 98 94Z" fill="${BEAK[0]}"/><path d="M50 166 q-6 4 -10 3 M86 166 q6 4 10 3" stroke="#E79A95" stroke-width="5" stroke-linecap="round"/>`;
   /* About two weeks: eyes open, covered in down, the first feathers showing through. */
   const downy = c => {
     const [body, belly, tail] = BODIES[c.body];
@@ -60,10 +61,10 @@ window.FamilyArt = (() => {
       <path d="M34 128 C32 104 48 92 70 92 C94 92 108 108 107 130 C106 154 90 164 70 164 C48 164 36 152 34 128Z" fill="${belly}"/>
       <g fill="${belly}"><circle cx="37" cy="118" r="8"/><circle cx="35" cy="134" r="8"/><circle cx="42" cy="150" r="9"/><circle cx="104" cy="122" r="7"/><circle cx="104" cy="140" r="8"/><circle cx="94" cy="154" r="8"/></g>
       <path d="M40 116 C32 128 36 146 50 152 C60 142 62 124 54 112Z" fill="${body}"/><path d="M44 126 q6 4 12 1 M43 136 q6 4 12 1" stroke="${tail}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <circle cx="74" cy="72" r="33" fill="${FACES[c.face]}"/><g fill="${FACES[c.face]}"><circle cx="46" cy="58" r="7"/><circle cx="54" cy="46" r="7"/><circle cx="66" cy="40" r="7"/><circle cx="79" cy="39" r="6"/></g>
+      <circle cx="74" cy="72" r="33" fill="${body}"/><g fill="${body}"><circle cx="46" cy="58" r="7"/><circle cx="54" cy="46" r="7"/><circle cx="66" cy="40" r="7"/><circle cx="79" cy="39" r="6"/></g>
       <path d="M43 66 q6 3 11 0 M44 76 q6 3 11 0" stroke="${tail}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
-      ${eye(86, 68, 8)}<circle cx="78" cy="86" r="5" fill="#FF9EB5" opacity=".7"/>
-      <path d="M100 74 C114 70 118 82 110 93 C104 91 99 85 100 74Z" fill="#E9B44C"/><path d="M99 71 C103 65 111 67 112 74 C109 79 102 79 99 76Z" fill="${CERE.young}"/>
+      <circle cx="86" cy="68" r="10.5" fill="#fff"/>${eye(86, 68, 8)}<circle cx="78" cy="86" r="5" fill="#FF9EB5" opacity=".7"/>
+      <path d="M100 74 C114 70 118 82 110 93 C104 91 99 85 100 74Z" fill="${BEAK[0]}"/><path d="M99 71 C103 65 111 67 112 74 C109 79 102 79 99 76Z" fill="${CERE.young}"/>
       <path d="M58 164 v5 M84 164 v5" stroke="#C99AA6" stroke-width="5" stroke-linecap="round"/>`;
   };
   const egg = (warm = 0) => `<ellipse cx="70" cy="132" rx="${30 + warm * 14}" ry="${36 + warm * 14}" fill="#FFB627" opacity="${warm * .38}"/>
@@ -139,8 +140,9 @@ window.FamilyArt = (() => {
     document.getElementById('chick').innerHTML = HEART;
   }
 
-  const parent = (look, sex) => budgie({ ...LOOKS[look], cere: CERE[sex] });
+  const curry = () => budgie({ ...GREEN, cere: CERE.male });
+  const sara = () => budgie({ ...GREEN, belly: '#93CBE6', cere: CERE.female });
   /* The two of them with an egg, 240 × 180, for the list of games. */
-  const couple = () => place(parent('yellow', 'male'), 10, 0, 128) + place(parent('green', 'female'), 102, 0, 128, true) + place(egg(.3), 76, 72, 84);
-  return { couple, BODIES, FACES, PATTERNS, TOYS, toyArt, wrap, parent, chickArt, egg, cage, dress };
+  const couple = () => place(curry(), 10, 0, 128) + place(sara(), 102, 0, 128, true) + place(egg(.3), 76, 72, 84);
+  return { couple, BODIES, PATTERNS, TOYS, toyArt, wrap, curry, sara, chickArt, egg, cage, dress };
 })();

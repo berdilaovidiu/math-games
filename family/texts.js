@@ -4,8 +4,8 @@
   UI.addTexts({
     en: {
       title: "Curry and Sara's family", welcomeText: 'Curry and Sara have a nest box, and they would love to start a family. Will you help them?',
-      whoTitle: 'Who is who?', whoText: 'Look at the little patch above the beak: blue for Curry, the dad, and brown for Sara, the mum. Are their feathers right?', dad: 'the dad', mum: 'the mum',
-      swap: 'Swap their feathers', begin: "Let's start!", whoDone: "That's them!", who: "Change Curry and Sara's feathers",
+      whoText: 'Look at the little patch above the beak: blue for Curry, the dad, and brown for Sara, the mum. And Sara has a blueish belly.', dad: 'the dad', mum: 'the mum',
+      begin: "Let's start!",
       cageLabel: n => `The cage with Curry, Sara and ${n} grown chick${s(n)}`,
       // the chapters: title, what to do, the first card of a round and the button
       steps: {
@@ -23,6 +23,8 @@
       // after a round
       roundDone: 'Well done!', more: { nest: 'The nest is getting softer.', egg: 'The egg is getting warmer.', food: 'What an appetite!', feathers: 'More feathers are showing.', flight: 'Those wings are getting stronger.', all: 'What a happy family!' },
       right: (n, of) => `${n} of ${of} right`, earned: n => `+${n} seed${s(n)}`, lookAgain: 'Have another look at these', carryOn: 'Carry on', backHome: 'Back to the cage',
+      speedShow: 'See my speed', speedHide: 'Hide my speed', pace: 'usual speed', fastest: 'fastest', paceNote: "The warm-up and the odd slow answer don't count.", speedFirst: 'From the next round like this one, you will see a chart here.',
+      speedPast: { tap: 'Your tapping rounds', missing: 'Your missing number rounds', type: 'Your typing rounds' }, legendRight: 'Right answers', legendPace: 'Seconds per answer', chartAlt: 'Right answers and seconds per answer in recent rounds',
       // when a chapter ends
       laid: 'Sara laid an egg!', laidText: 'Five multiplications are waiting inside:', headStart: n => `You already know ${n} of them, so the egg is warm already!`,
       hatched: 'The egg is hatching!', hatchedText: 'A tiny chick is here. Curry and Sara are so happy!', meet: 'Meet the chick',
@@ -38,8 +40,8 @@
         flight: ['Budgies leave the nest at about five weeks old.', 'Wild budgies live in Australia, sometimes in flocks of thousands.', 'Budgies can learn to copy words and sounds.']
       },
       // name and colours
-      chooseTitle: 'Welcome, little one!', editTitle: 'Name and colours', name: 'Name', surprise: 'Surprise me', sexAsk: 'Boy or girl?', male: 'Boy', female: 'Girl', bodyAsk: 'Feathers', faceAsk: 'Face', patternAsk: 'Wings',
-      bodies: { green: 'Green', yellow: 'Yellow', sky: 'Sky blue', cobalt: 'Dark blue', violet: 'Violet', turquoise: 'Turquoise', white: 'White', pink: 'Pink' }, faces: { yellow: 'Yellow', white: 'White' }, patterns: { bars: 'Stripes', spots: 'Spots', plain: 'Plain' },
+      chooseTitle: 'Welcome, little one!', editTitle: 'Name and colours', name: 'Name', surprise: 'Surprise me', sexAsk: 'Boy or girl?', male: 'Boy', female: 'Girl', bodyAsk: 'Color', patternAsk: 'Wings',
+      bodies: { green: 'Green', yellow: 'Yellow', sky: 'Sky blue', cobalt: 'Dark blue', violet: 'Violet', turquoise: 'Turquoise', white: 'White', pink: 'Pink', grey: 'Grey', red: 'Red', orange: 'Orange', peach: 'Peach', fuchsia: 'Fuchsia', mint: 'Mint', brown: 'Brown', black: 'Black' }, patterns: { bars: 'Stripes', spots: 'Spots', plain: 'Plain' },
       nowLook: 'Now', later: 'All grown up', save: 'Perfect!',
       // album and shop
       album: 'Family album', albumText: n => n ? 'Tap a chick to see its multiplications.' : 'The chicks will appear here.', inEgg: 'In the egg', notYet: 'Not here yet', stage: { food: 'Newborn', feathers: 'Fluffy', flight: 'Learning to fly', grown: 'All grown up' },
@@ -49,8 +51,8 @@
     },
     es: {
       title: 'La familia de Curry y Sara', welcomeText: 'Curry y Sara tienen una casita nido y les encantaría formar una familia. ¿Les ayudas?',
-      whoTitle: '¿Quién es quién?', whoText: 'Fíjate en la manchita de encima del pico: azul para Curry, el papá, y marrón para Sara, la mamá. ¿Están bien sus plumas?', dad: 'el papá', mum: 'la mamá',
-      swap: 'Cambiar sus plumas', begin: '¡Empezamos!', whoDone: '¡Así son!', who: 'Cambiar las plumas de Curry y Sara',
+      whoText: 'Fíjate en la manchita de encima del pico: azul para Curry, el papá, y marrón para Sara, la mamá. Y Sara tiene la barriga azulada.', dad: 'el papá', mum: 'la mamá',
+      begin: '¡Empezamos!',
       cageLabel: n => `La jaula con Curry, Sara y ${n} pollito${s(n)} ya mayor${n === 1 ? '' : 'es'}`,
       steps: {
         nest: { title: () => 'Prepara el nido', text: () => 'Cada acierto trae algo blandito para la casita nido.', go: 'Traer virutas', count: (d, n) => `${d} de ${n} montoncitos`, how: 'Toca la bola blandita con la respuesta correcta.' },
@@ -66,6 +68,8 @@
       born: '¡Has aprendido una nueva!', cracking: '¡Ya casi te la sabes!',
       roundDone: '¡Muy bien!', more: { nest: 'El nido está cada vez más blandito.', egg: 'El huevo está cada vez más calentito.', food: '¡Qué apetito!', feathers: 'Ya asoman más plumas.', flight: 'Esas alas son cada vez más fuertes.', all: '¡Qué familia tan feliz!' },
       right: (n, of) => `${n} de ${of} aciertos`, earned: n => `+${n} semilla${s(n)}`, lookAgain: 'Echa otro vistazo a estas', carryOn: 'Seguir', backHome: 'Volver a la jaula',
+      speedShow: 'Ver mi velocidad', speedHide: 'Ocultar mi velocidad', pace: 'velocidad habitual', fastest: 'la más rápida', paceNote: 'El calentamiento y alguna respuesta lenta no cuentan.', speedFirst: 'A partir de la próxima ronda como esta, verás aquí un gráfico.',
+      speedPast: { tap: 'Tus rondas de tocar', missing: 'Tus rondas de números perdidos', type: 'Tus rondas de escribir' }, legendRight: 'Aciertos', legendPace: 'Segundos por respuesta', chartAlt: 'Aciertos y segundos por respuesta de las últimas rondas',
       laid: '¡Sara ha puesto un huevo!', laidText: 'Dentro esperan cinco multiplicaciones:', headStart: n => `Ya te sabes ${n}, ¡así que el huevo ya está calentito!`,
       hatched: '¡El huevo se abre!', hatchedText: 'Ha nacido un pollito diminuto. ¡Curry y Sara están felices!', meet: 'Conocer al pollito',
       opened: c => `¡${c} ha abierto los ojos!`, openedText: 'Mira cuánta pelusa.',
@@ -79,8 +83,8 @@
         feathers: ['A los pollitos de periquito les salen las plumas a las tres semanas, más o menos.', 'Los periquitos jóvenes tienen rayas hasta el pico. Las pierden al crecer.'],
         flight: ['Los periquitos salen del nido a las cinco semanas, más o menos.', 'Los periquitos salvajes viven en Australia, a veces en bandadas de miles.', 'Los periquitos pueden aprender a imitar palabras y sonidos.']
       },
-      chooseTitle: '¡Hola, pollito!', editTitle: 'Nombre y colores', name: 'Nombre', surprise: 'Sorpréndeme', sexAsk: '¿Chico o chica?', male: 'Chico', female: 'Chica', bodyAsk: 'Plumas', faceAsk: 'Cara', patternAsk: 'Alas',
-      bodies: { green: 'Verde', yellow: 'Amarillo', sky: 'Azul cielo', cobalt: 'Azul oscuro', violet: 'Violeta', turquoise: 'Turquesa', white: 'Blanco', pink: 'Rosa' }, faces: { yellow: 'Amarilla', white: 'Blanca' }, patterns: { bars: 'Rayas', spots: 'Lunares', plain: 'Lisas' },
+      chooseTitle: '¡Hola, pollito!', editTitle: 'Nombre y colores', name: 'Nombre', surprise: 'Sorpréndeme', sexAsk: '¿Chico o chica?', male: 'Chico', female: 'Chica', bodyAsk: 'Color', patternAsk: 'Alas',
+      bodies: { green: 'Verde', yellow: 'Amarillo', sky: 'Azul cielo', cobalt: 'Azul oscuro', violet: 'Violeta', turquoise: 'Turquesa', white: 'Blanco', pink: 'Rosa', grey: 'Gris', red: 'Rojo', orange: 'Naranja', peach: 'Melocotón', fuchsia: 'Fucsia', mint: 'Menta', brown: 'Marrón', black: 'Negro' }, patterns: { bars: 'Rayas', spots: 'Lunares', plain: 'Lisas' },
       nowLook: 'Ahora', later: 'De mayor', save: '¡Perfecto!',
       album: 'Álbum de familia', albumText: n => n ? 'Toca un pollito para ver sus multiplicaciones.' : 'Aquí irán apareciendo los pollitos.', inEgg: 'En el huevo', notYet: 'Aún no ha llegado', stage: { food: 'Acaba de nacer', feathers: 'Con pelusa', flight: 'Aprende a volar', grown: 'Ya es mayor' },
       itsSums: 'Multiplicaciones', change: 'Cambiar nombre o colores', close: 'Cerrar',
