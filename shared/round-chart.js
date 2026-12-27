@@ -1,14 +1,15 @@
 /* The chart of the last 12 rounds: correct answers as bars, seconds per answer as a line.
-   Uses the colours of the page. Each round needs { score, speed }; speed is null when nothing was timed. */
-window.roundChart = (sessions, label) => {
+   Uses the colours of the page. Each round needs { score, speed }; speed is null when nothing was timed.
+   most: how many questions a round has. */
+window.roundChart = (sessions, label, most = 10) => {
   const ss = sessions.slice(-12);
   const W = 340, H = 170, padL = 22, padR = 26, padB = 22, padT = 10;
   const bw = (W - padL - padR) / Math.max(ss.length, 1);
   const maxT = Math.max(6, ...ss.map(s => s.speed / 1000));
-  const yS = v => padT + (H - padT - padB) * (1 - v / 10);
+  const yS = v => padT + (H - padT - padB) * (1 - v / most);
   const yT = v => padT + (H - padT - padB) * (1 - v / maxT);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">`;
-  [0, 5, 10].forEach(v => { svg += `<line x1="${padL}" x2="${W - padR}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${padL - 6}" y="${yS(v) + 4}" font-size="10" text-anchor="end" fill="var(--ink-soft)" font-family="Nunito">${v}</text>`; });
+  [0, most / 2, most].forEach(v => { svg += `<line x1="${padL}" x2="${W - padR}" y1="${yS(v)}" y2="${yS(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${padL - 6}" y="${yS(v) + 4}" font-size="10" text-anchor="end" fill="var(--ink-soft)" font-family="Nunito">${v}</text>`; });
   svg += `<text x="${W - padR + 6}" y="${yT(maxT) + 4}" font-size="10" fill="#E58E14" font-family="Nunito">${maxT.toFixed(0)}s</text><text x="${W - padR + 6}" y="${yT(0) + 4}" font-size="10" fill="#E58E14" font-family="Nunito">0s</text>`;
   ss.forEach((s, i) => {
     const x = padL + i * bw + bw * .18, w = bw * .64;

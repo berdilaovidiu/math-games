@@ -3,7 +3,7 @@
  *
  * Each chick carries five multiplications (see README). `need` says how many right answers each one still wants
  * in the present chapter, and it is saved with every answer, so the player can stop anywhere.
- * Nothing is ever lost, and nobody in the nest minds waiting. No speed is measured or shown here.
+ * Nothing is ever lost, and nobody in the nest minds waiting. Speed is measured quietly and only shown after a round, when the player asks for it.
  */
 (() => {
   const { $, T, label } = UI;
@@ -28,8 +28,8 @@
   const safe = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
   /* ---------- what is saved ---------- */
-  // look: Curry's feathers, 'yellow' or 'green'; Sara has the others. toys: { id: 'in' or 'away' }. seeds only grows.
-  let state = { welcomed: false, look: 'yellow', bedding: 0, seeds: 0, toys: {}, chicks: [] };
+  // toys: { id: 'in' or 'away' }. seeds only grows. rounds: { date, kind, missing, score, items }, as in the other games.
+  let state = { welcomed: false, bedding: 0, seeds: 0, toys: {}, chicks: [], rounds: [] };
   function load() { try { const s = JSON.parse(localStorage.getItem(MP.FAMILY_KEY)); if (s && Array.isArray(s.chicks)) state = { ...state, ...s }; } catch (e) {} }
   function save() { try { localStorage.setItem(MP.FAMILY_KEY, JSON.stringify(state)); } catch (e) {} }
   load();
@@ -38,8 +38,7 @@
   const facts = () => Object.fromEntries(MP.collection().map(f => [f.key, f]));
   const chick = () => state.chicks.find(c => c.step !== 'grown');
   const grown = () => state.chicks.filter(c => c.step === 'grown');
-  const curry = () => Art.parent(state.look, 'male');
-  const sara = () => Art.parent(state.look === 'yellow' ? 'green' : 'yellow', 'female');
+  const { curry, sara } = Art;
   const step = () => chick() ? chick().step : state.chicks.length ? 'all' : 'nest';
   const left = c => Object.values(c.need).reduce((sum, n) => sum + n, 0);
   const progress = () => { const c = chick(); return c ? [c.total - left(c), c.total] : [Math.min(state.bedding, BEDDING), BEDDING]; };
@@ -61,7 +60,7 @@
     state.chicks.push(c);
   }
   function setNeed(c, howMany = () => 1) { c.need = Object.fromEntries(c.keys.map(k => [k, howMany(k)])); c.total = left(c); }
-  const randomLooks = () => ({ sex: any(['male', 'female']), body: any(Object.keys(Art.BODIES)), face: any(Object.keys(Art.FACES)), pattern: any(Art.PATTERNS) });
+  const randomLooks = () => ({ sex: any(['male', 'female']), body: any(Object.keys(Art.BODIES)), pattern: any(Art.PATTERNS) });
 
   /* The ones the chick needs, a few to repeat, the ones of its siblings, and then others already known. */
   function roundFacts(id) {
@@ -105,11 +104,11 @@
 
   PAINT.welcome = () => {
     const t = T(), bird = (art, name, who) => `<div>${Art.wrap(art)}${name}<small>${who}</small></div>`;
-    $('welcome').innerHTML = `<div class="res-title">${state.welcomed ? t.whoTitle : t.title}</div>
-      ${state.welcomed ? '' : `<p class="lead">${t.welcomeText}</p>`}
+    $('welcome').innerHTML = `<div class="res-title">${t.title}</div>
+      <p class="lead">${t.welcomeText}</p>
       <div class="pair">${bird(curry(), 'Curry', t.dad)}${bird(sara(), 'Sara', t.mum)}</div>
       <p class="lead">${t.whoText}</p>
-      <div class="actions">${button('cta', 'begin', state.welcomed ? t.whoDone : t.begin)}${button('dare', 'swap', t.swap)}</div>`;
+      <div class="actions">${button('cta', 'begin', t.begin)}</div>`;
   };
 
   PAINT.home = () => {
@@ -123,8 +122,8 @@
         ${at === 'all' || special ? '' : `<div class="meter"><i style="width:${done / total * 100}%"></i></div><p class="count">${t.steps[at].count(done, total)}</p>`}
         ${button('cta', nameless ? 'choose' : empty ? 'nextEgg' : finished() ? 'look' : 'go', words.go)}</div>
       <div class="bar">${seedTag()}</div>
-      <div class="links">${button('', 'album', Art.wrap(Art.chickArt({ body: 'sky', face: 'white', pattern: 'bars', sex: 'male' }, 'grown')) + t.album)}${button('', 'toys', Art.toyArt(Art.TOYS.find(x => x.id === 'swing')) + t.toys)}</div>
-      ${button('ghost', 'who', t.who)}<a class="ghost" href="../index.html" data-home>${t.allGames}</a></div>`;
+      <div class="links">${button('', 'album', Art.wrap(Art.chickArt({ body: 'sky', pattern: 'bars', sex: 'male' }, 'grown')) + t.album)}${button('', 'toys', Art.toyArt(Art.TOYS.find(x => x.id === 'swing')) + t.toys)}</div>
+      <a class="ghost" href="../index.html" data-home>${t.allGames}</a></div>`;
   };
 
   /* ---------- playing ---------- */
@@ -134,7 +133,7 @@
     Art.dress(bird(), skin);
     view = { id: 'play' };
     Round.play($('play'), {
-      kind, missing, facts: roundFacts(id), timed: false, onLeave: UI.toStart,
+      kind, missing, facts: roundFacts(id), onLeave: UI.toStart,
       ready: () => ({ title: T().steps[id].title(c && c.name || ''), // written as plain text, so it needs no escaping
         text: T().steps[id].how }),
       onAnswer: (key, correct) => {
@@ -146,19 +145,32 @@
       },
       onDone: ({ answers, score }) => {
         const missed = [...new Set(answers.filter(x => !x.correct).map(x => MP.factKey(x.a, x.b)))];
-        open('after', { step: id, score, asked: answers.length, earned, missed });
+        const round = { date: new Date().toISOString(), kind, missing: !!missing, score, items: answers.map(x => [x.a, x.b, x.given, x.ms]) };
+        state.rounds = [...state.rounds, round].slice(-200); save();
+        open('after', { step: id, score, asked: answers.length, earned, missed, round, speedOpen: false });
         UI.sfx.finish(); UI.featherShower(16);
       }
     });
   }
 
+  /* Tapping, missing numbers and typing take different times, so a round is only compared with others of its kind. */
+  function speedPanel(round) {
+    const t = T(), alike = state.rounds.filter(x => x.kind === round.kind && x.missing === round.missing);
+    const stat = (value, words) => `<div class="stat"><b>${UI.fmt(value)}</b><small>${words}</small></div>`;
+    return `<div class="bigstats">${stat(Round.speed(round), t.pace)}${stat(Round.fastest(round), t.fastest)}</div><p class="statnote">${t.paceNote}</p>
+      ${alike.length < 2 ? `<p class="lead">${t.speedFirst}</p>` : `<h2>${t.speedPast[round.missing ? 'missing' : round.kind]}</h2><div class="chartwrap">${roundChart(alike.map(x => ({ score: x.score, speed: Round.speed(x) })), t.chartAlt, PER_ROUND)}</div>
+      <div class="legend"><span><i style="background:var(--orchid)"></i>${t.legendRight}</span><span><i style="background:var(--mango)"></i>${t.legendPace}</span></div>`}`;
+  }
+
   PAINT.after = () => {
-    const t = T(), { step: id, score, asked, earned, missed } = view, [done, total] = progress(), over = finished();
+    const t = T(), { step: id, score, asked, earned, missed, round, speedOpen } = view, [done, total] = progress(), over = finished();
     $('after').innerHTML = `<div class="res-title">${t.roundDone}</div><p class="lead">${over ? t.ready.title : t.more[id]}</p>
       <button class="cage" data-act="chirp" aria-label="${t.cageLabel(grown().length)}">${cage()}</button>
       ${id === 'all' ? '' : `<div class="task"><div class="meter"><i style="width:${done / total * 100}%"></i></div><p class="count" style="margin:0">${t.steps[id].count(done, total)}</p></div>`}
       <div class="bar"><span class="purse">${t.right(score, asked)}</span><span class="purse">${SEED}${t.earned(earned)}</span></div>
       ${missed.length ? `<h2 style="text-align:center">${t.lookAgain}</h2>${sums(missed)}` : ''}
+      <button class="dare" data-act="speed" aria-expanded="${speedOpen}" aria-controls="speed">${speedOpen ? t.speedHide : t.speedShow}</button>
+      <div id="speed">${speedOpen ? speedPanel(round) : ''}</div>
       <div class="actions">${over ? button('cta', 'look', t.ready.go) : button('cta', 'go', t.carryOn)}${button('ghost', 'home', t.backHome)}</div>`;
   };
 
@@ -203,8 +215,8 @@
 
   /* ---------- name and colours ---------- */
   function choose(index) {
-    const { name = '', sex, body, face, pattern, step: at } = state.chicks[index];
-    open('choose', { index, isNew: !name, at, draft: { name, sex, body, face, pattern } });
+    const { name = '', sex, body, pattern, step: at } = state.chicks[index];
+    open('choose', { index, isNew: !name, at, draft: { name, sex, body, pattern } });
   }
   PAINT.choose = () => {
     const t = T(), { draft, isNew, at } = view;
@@ -216,7 +228,6 @@
         <div class="namerow"><input id="nameBox" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${safe(draft.name)}"><button data-act="surprise" aria-label="${t.surprise}">🎲</button></div>
         <h2>${t.sexAsk}</h2>${picks('sex', ['female', 'male'], v => `>${t[v]}`)}
         <h2>${t.bodyAsk}</h2>${picks('body', Object.keys(Art.BODIES), v => dot(Art.BODIES[v][0], t.bodies[v]), 'dot')}
-        <h2>${t.faceAsk}</h2>${picks('face', Object.keys(Art.FACES), v => dot(Art.FACES[v], t.faces[v]), 'dot')}
         <h2>${t.patternAsk}</h2>${picks('pattern', Art.PATTERNS, v => `>${t.patterns[v]}`)}
       </div>
       <div class="actions">${button('cta', 'keep', t.save, 'id="keepBtn"')}${isNew ? '' : button('ghost', 'album', t.album)}</div>`;
@@ -289,13 +300,12 @@
   /* ---------- wiring ---------- */
   const ACTIONS = {
     begin: () => { state.welcomed = true; save(); UI.toStart(); },
-    swap: () => { state.look = state.look === 'yellow' ? 'green' : 'yellow'; if (state.welcomed) save(); paint(); },
-    who: () => open('welcome'), home: UI.toStart, go: play, look, nextEgg, surprise, keep,
+    home: UI.toStart, go: play, look, nextEgg, surprise, keep,
     choose: () => choose(state.chicks.indexOf(chick())),
     pick: el => { view.draft[el.dataset.field] = el.dataset.value; drawLooks(); },
     album: () => open('album'), kid: el => kidCard(Number(el.dataset.index)), edit: el => { $('ask').close(); choose(Number(el.dataset.index)); },
     toys: () => open('toys'), toy: el => toy(el.dataset.id), buy: el => buy(el.dataset.id), close: () => $('ask').close(),
-    chirp: () => UI.sfx.chirp()
+    speed: () => { view.speedOpen = !view.speedOpen; paint(); document.querySelector('#after [data-act=speed]').focus({ preventScroll: true }); }, chirp: () => UI.sfx.chirp()
   };
   document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) ACTIONS[el.dataset.act](el); });
 
